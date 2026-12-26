@@ -258,14 +258,18 @@ function setPlay(p){
   else{left=Math.max(600,left-(performance.now()-since));clearTimeout(timer);cur&&cur.an.forEach(a=>{if(a.playState==="running")a.pause()});music.pause()}
 }
 
+/* How much of a long clip to play, in seconds, before it fades and starts again.
+   Now: from 0:00 to 10:00. To skip the first 10 minutes instead, set MUSIC_START to 600. */
+const MUSIC_START=0, MUSIC_LENGTH=600;
 /* Songs chosen from the computer stay on it. Nothing is uploaded. */
 const music={
   q:[],i:0,a:null,vol:.9,muted:false,errs:0,X:2600,
   set(q){this.stop();this.q=q;this.i=0;this.errs=0;if(started&&playing)this.play();tell()},
-  make(k){const a=new Audio(this.q[k].url);a.preload="auto";a.muted=this.muted;return a},
+  make(k){const a=new Audio(this.q[k].url);a.preload="auto";a.muted=this.muted;if(MUSIC_START)a.addEventListener("loadedmetadata",()=>{if(a.duration>MUSIC_START+30)a.currentTime=MUSIC_START});return a},
+  end(a){const s=a.duration>MUSIC_START+30?MUSIC_START:0;return Math.min(a.duration,s+MUSIC_LENGTH)},
   start(k,fade){if(!this.q.length)return;this.i=(k+this.q.length)%this.q.length;
     const old=this.a,a=this.a=this.make(this.i);a.volume=fade?0:this.vol;
-    a.addEventListener("timeupdate",()=>{if(a===this.a&&this.q.length&&isFinite(a.duration)&&a.duration>12&&a.duration-a.currentTime<this.X/1000)this.start(this.i+1,true)});
+    a.addEventListener("timeupdate",()=>{if(a===this.a&&this.q.length&&isFinite(a.duration)&&a.duration>12&&this.end(a)-a.currentTime<this.X/1000)this.start(this.i+1,true)});
     a.addEventListener("ended",()=>{if(a===this.a)this.start(this.i+1)});
     a.addEventListener("playing",()=>{this.errs=0});
     a.addEventListener("error",()=>{if(a!==this.a)return;if(++this.errs<this.q.length)this.start(this.i+1)});
@@ -280,7 +284,7 @@ const music={
 function tell(t){$("#songs").textContent=t||(music.q.length===1?`Đã có nhạc: ${music.q[0].name}. Nhạc sẽ lặp lại.`:music.q.length?`Đã có ${music.q.length} bài hát, sẽ phát lần lượt và lặp lại.`:"Chưa có nhạc. Album vẫn chạy bình thường.")}
 const isSong=f=>/^(audio|video)\//.test(f.type)||/\.(mp3|m4a|mp4|mov|m4v|webm|aac|wav|ogg|opus|flac)$/i.test(f.name);
 /* A song or a video clip: only its sound is played, the picture of a clip is never shown. */
-const probe=u=>new Promise(r=>{const a=new Audio();const end=k=>{clearTimeout(t);a.removeAttribute("src");r(k)},t=setTimeout(()=>end(false),8000);a.preload="metadata";a.onloadedmetadata=()=>end(true);a.onerror=()=>end(false);a.src=u});
+const probe=(u,wait=8000)=>new Promise(r=>{const a=new Audio();const end=k=>{clearTimeout(t);a.removeAttribute("src");r(k)},t=setTimeout(()=>end(false),wait);a.preload="metadata";a.onloadedmetadata=()=>end(true);a.onerror=()=>end(false);a.src=u});
 async function take(files){
   const fs=[...files].filter(isSong).sort((a,b)=>a.name.localeCompare(b.name,"vi",{numeric:true}));
   if(!fs.length){tell("Không thấy tệp nhạc nào trong các tệp vừa chọn.");return}
@@ -288,9 +292,12 @@ async function take(files){
   if(!good.length){tell("Trình duyệt không phát được tệp này. Hãy dùng tệp mp4, m4a hoặc mp3.");return}
   music.set(good);
 }
-/* The downloaded copy finds music in the "nhac" folder: one file named nhac.mp4 (or .m4a, .mp3, .mov), or songs named 01.mp3, 02.mp3 ... */
+/* The downloaded copy finds the wedding clip by its own name, in the album folder or in the Mac's Documents or CV folder.
+   Then it looks in the "nhac" folder for nhac.mp4 (or .m4a, .mp3, .mov), then for songs named 01.mp3, 02.mp3 ... */
+const CLIP="videoplayback_wedding.mp4", PLACES=["nhac/","","../","../CV/","../Documents/CV/","../../Documents/CV/","../../CV/","../Documents/","../../Documents/","../../../Documents/CV/"];
 async function folder(){
   if(location.protocol!=="file:")return;
+  for(const p of PLACES)if(await probe(p+CLIP,30000)){if(!music.q.length){music.set([{name:CLIP,url:p+CLIP}]);tell("Đã tìm thấy clip nhạc cưới. Bấm Bắt đầu trình chiếu là có nhạc.")}return}
   const first=async(n,exts)=>{for(const e of exts){const u=`nhac/${n}.${e}`;if(await probe(u))return{name:n+"."+e,url:u}}};
   const one=await first("nhac",["mp4","m4a","mp3","mov","wav"]); if(one){if(!music.q.length)music.set([one]);return}
   const q=(await Promise.all(Array.from({length:40},(_,i)=>first(String(i+1).padStart(2,"0"),["mp3","m4a","mp4","wav","ogg"])))).filter(Boolean);
