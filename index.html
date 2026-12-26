@@ -14,7 +14,7 @@
 @font-face{font-family:Cormorant;font-weight:500;src:url(cormorant-garamond-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
 @font-face{font-family:Vibes;src:url(great-vibes-vietnamese-400-normal.woff2) format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+1EA0-1EF9}
 @font-face{font-family:Vibes;src:url(great-vibes-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
-:root{--ivory:#fbf6ea;--champagne:#e9d3a4;--deep:#14170f;--u:min(1vw,1.7778vh)}
+:root{--h:1vh;--ivory:#fbf6ea;--champagne:#e9d3a4;--deep:#14170f;--u:min(1vw,1.7778vh)}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;background:var(--deep);color:var(--ivory);overflow:hidden;font-family:Cormorant,"Times New Roman",serif}
 #stage{position:fixed;inset:0;overflow:hidden;background:var(--deep)}
@@ -38,10 +38,10 @@ html,body{height:100%;background:var(--deep);color:var(--ivory);overflow:hidden;
 .wide .date{font-size:calc(var(--u)*3)}
 .tall .words{left:6%;right:6%;bottom:7%}
 .tall .words.ch{bottom:9%}
-.tall .names{font-size:min(17.5vw,10vh)}
-.tall .kind{font-size:min(6vw,3.4vh);margin-bottom:1.6vh}
-.tall .date{font-size:min(6.4vw,3.6vh)}
-.tall .rule{width:22vw;margin:2.2vh auto}
+.tall .names{font-size:min(17.5vw,calc(var(--h)*var(--nm,10)))}
+.tall .kind{font-size:min(6vw,calc(var(--h)*3.4));margin-bottom:calc(var(--h)*1.6)}
+.tall .date{font-size:min(6.4vw,calc(var(--h)*3.6))}
+.tall .rule{width:22vw;margin:calc(var(--h)*2) auto}
 .tall .names i{line-height:1}
 .shade{position:absolute;inset:0}
 #start{position:fixed;inset:0;z-index:5;display:grid;place-items:center;overflow:auto;transition:opacity .9s}
@@ -77,7 +77,17 @@ kbd{font:inherit;font-weight:500;color:var(--champagne)}
 .mod .card{box-shadow:0 0 0 calc(var(--u)*.55) #fff,0 calc(var(--u)*.7) calc(var(--u)*2.6) rgba(30,40,36,.26)}
 .mod .words{text-shadow:none}.mod .names{color:var(--c)}.mod .kind{color:#4a4f45}.mod .rule{background:var(--c)}
 .red .words{text-shadow:none}.red .names{color:#f4d58d}.red .kind{color:#e6b95c}.red .rule{background:#e6b95c}
-.wide .words.ch{left:0;width:46%}
+.wide .words.ch{left:0;width:46%}.wide.red .words.ch{left:4%;width:50%}
+.pair{font-family:Vibes,cursive;line-height:1.42;white-space:nowrap}.pair span{display:block}
+.mod .pair{color:var(--c)}.red .pair{color:#f4d58d}
+/* YouTube player: always in view, in a corner on a TV, in its own strip under the photos on a phone */
+#tube{position:fixed;z-index:3;left:22px;bottom:22px;width:200px;height:200px;background:#000}
+#tube iframe{display:block;width:100%;height:100%;border:0}
+body.strip #tube{left:50%;bottom:0;width:min(100vw,356px);transform:translateX(-50%)}
+body.strip #stage{bottom:200px}body.strip #bar{bottom:212px}
+body.side #tube{left:0;bottom:calc(50% - 100px)}body.side #stage{left:200px}
+#tap{position:fixed;z-index:4;left:22px;bottom:232px;background:var(--ivory);color:#27301b;font-size:19px;padding:6px 12px;border-radius:4px}
+body.strip #tap{left:50%;bottom:208px;transform:translateX(-50%);white-space:nowrap}body.side #tap{left:0;bottom:auto;top:12px}
 .hy{position:absolute;fill:none;stroke:#e6b95c;stroke-width:5}
 .sweep{position:absolute;inset:0;z-index:2}
 /* traditional concepts: red and gold */
@@ -92,6 +102,8 @@ kbd{font:inherit;font-weight:500;color:var(--champagne)}
 </head>
 <body>
 <div id="stage"></div>
+<div id="tube" hidden></div>
+<div id="tap" hidden>Chạm vào video để bật nhạc</div>
 
 <div id="start">
   <img class="bg" alt="" src="0150-s.jpg">
@@ -122,7 +134,7 @@ kbd{font:inherit;font-weight:500;color:var(--champagne)}
 const PHOTOS={"0145": {"r": 1.4997, "fx": 0.5, "t": 0.1, "b": 0.8, "s": 0.94}, "0060": {"r": 0.6667, "fx": 0.42, "t": 0.21, "b": 0.5}, "0044": {"r": 0.6667, "fx": 0.5, "t": 0.1, "b": 0.5}, "0246": {"r": 0.6667, "fx": 0.53, "t": 0.13, "b": 0.5}, "0267": {"r": 0.6667, "fx": 0.52, "t": 0.24, "b": 0.55}, "0614": {"r": 0.6667, "fx": 0.51, "t": 0.18, "b": 0.6}, "0598": {"r": 1.4997, "fx": 0.52, "t": 0.13, "b": 0.72}, "0610": {"r": 0.6667, "fx": 0.52, "t": 0.02, "b": 0.6}, "0617": {"r": 0.6667, "fx": 0.57, "t": 0.18, "b": 0.62}, "0601": {"r": 0.6667, "fx": 0.47, "t": 0.31, "b": 0.62}, "0735": {"r": 0.6667, "fx": 0.54, "t": 0.33, "b": 0.6}, "0804": {"r": 0.6667, "fx": 0.5, "t": 0.08, "b": 0.5}, "0825": {"r": 0.6667, "fx": 0.49, "t": 0.27, "b": 0.5}, "0741": {"r": 0.6667, "fx": 0.52, "t": 0.18, "b": 0.55}, "0760": {"r": 0.6667, "fx": 0.62, "t": 0.09, "b": 0.45}, "0401": {"r": 0.6667, "fx": 0.48, "t": 0.07, "b": 0.45}, "0442": {"r": 0.6667, "fx": 0.5, "t": 0.17, "b": 0.5}, "0416": {"r": 0.6667, "fx": 0.5, "t": 0.06, "b": 0.5}, "0331": {"r": 0.6667, "fx": 0.48, "t": 0.29, "b": 0.6}, "0424": {"r": 0.6667, "fx": 0.42, "t": 0.34, "b": 0.62}, "0664": {"r": 0.6667, "fx": 0.52, "t": 0.29, "b": 0.6}, "0707": {"r": 0.6667, "fx": 0.52, "t": 0.12, "b": 0.6}, "0680": {"r": 0.6667, "fx": 0.46, "t": 0.33, "b": 0.6}, "0701": {"r": 0.6667, "fx": 0.55, "t": 0.1, "b": 0.6}, "0693": {"r": 0.6667, "fx": 0.44, "t": 0.36, "b": 0.62}, "0862": {"r": 0.6667, "fx": 0.52, "t": 0.15, "b": 0.55}, "0909": {"r": 0.6667, "fx": 0.55, "t": 0.13, "b": 0.55}, "0878": {"r": 0.6667, "fx": 0.53, "t": 0.18, "b": 0.5}, "0899": {"r": 0.6667, "fx": 0.5, "t": 0.13, "b": 0.6}, "0871": {"r": 0.6667, "fx": 0.52, "t": 0.17, "b": 0.6}, "0150": {"r": 1.4997, "fx": 0.69, "t": 0.1, "b": 0.8}, "0131": {"r": 0.6667, "fx": 0.44, "t": 0.18, "b": 0.55}, "0148": {"r": 1.4997, "fx": 0.68, "t": 0.1, "b": 0.8}, "0125": {"r": 0.6667, "fx": 0.47, "t": 0.14, "b": 0.52}};
 /* Six chapters of five photos. t: cine = dark, full screen photos; red = red and gold; mod = white with the colour c.
    Scenes for a TV or projector: c = the chapter opening, w = one wide photo, d = two whole photos, p = one large and one small photo, s = one whole photo. */
-const SCENES=[{"k": "w", "p": ["0145"], "t": "cine", "ch": 0}, {"k": "d", "p": ["0060", "0044"], "t": "cine", "ch": 0}, {"k": "d", "p": ["0246", "0267"], "t": "cine", "ch": 0}, {"k": "c", "p": ["0614"], "t": "red", "ch": 1, "title": "\u00c1o D\u00e0i"}, {"k": "w", "p": ["0598"], "t": "red", "ch": 1}, {"k": "p", "p": ["0610", "0617"], "t": "red", "ch": 1}, {"k": "s", "p": ["0601"], "t": "red", "ch": 1}, {"k": "c", "p": ["0735"], "t": "red", "ch": 2, "title": "Th\u1ee7y M\u1eb7c"}, {"k": "p", "p": ["0804", "0825"], "t": "red", "ch": 2, "f": 1}, {"k": "d", "p": ["0741", "0760"], "t": "red", "ch": 2}, {"k": "c", "p": ["0401"], "t": "mod", "ch": 3, "c": "#23395d", "title": "C\u1ed5 \u0110i\u1ec3n"}, {"k": "p", "p": ["0442", "0416"], "t": "mod", "ch": 3, "c": "#23395d", "f": 1}, {"k": "d", "p": ["0331", "0424"], "t": "mod", "ch": 3, "c": "#23395d"}, {"k": "c", "p": ["0664"], "t": "red", "ch": 4, "title": "Song H\u1ef7"}, {"k": "p", "p": ["0707", "0680"], "t": "red", "ch": 4}, {"k": "d", "p": ["0701", "0693"], "t": "red", "ch": 4}, {"k": "c", "p": ["0862"], "t": "red", "ch": 5, "title": "Tr\u1ea7u Cau"}, {"k": "p", "p": ["0909", "0878"], "t": "red", "ch": 5, "f": 1}, {"k": "d", "p": ["0899", "0871"], "t": "red", "ch": 5}];
+const SCENES=[{"k": "c", "p": ["0060"], "t": "cine", "ch": 0, "lines": ["N\u1eafm tay nhau h\u00f4m nay", "\u0110i c\u00f9ng nhau tr\u1ecdn \u0111\u1eddi"]}, {"k": "w", "p": ["0145"], "t": "cine", "ch": 0}, {"k": "d", "p": ["0044", "0246", "0267"], "t": "cine", "ch": 0}, {"k": "c", "p": ["0614"], "t": "red", "ch": 1, "lines": ["Tr\u0103m n\u0103m t\u00ecnh vi\u00ean m\u00e3n", "B\u1ea1c \u0111\u1ea7u ngh\u0129a phu th\u00ea"]}, {"k": "w", "p": ["0598"], "t": "red", "ch": 1}, {"k": "p", "p": ["0610", "0617"], "t": "red", "ch": 1, "f": 1}, {"k": "s", "p": ["0601"], "t": "red", "ch": 1}, {"k": "c", "p": ["0735"], "t": "red", "ch": 2, "lines": ["S\u1eaft c\u1ea7m h\u00f2a h\u1ee3p", "Loan ph\u1ee5ng sum v\u1ea7y"]}, {"k": "p", "p": ["0804", "0825"], "t": "red", "ch": 2, "f": 1}, {"k": "d", "p": ["0741", "0760"], "t": "red", "ch": 2}, {"k": "c", "p": ["0401"], "t": "mod", "ch": 3, "c": "#23395d", "lines": ["M\u1ed9t l\u1eddi h\u1eb9n \u01b0\u1edbc", "Tr\u1ecdn \u0111\u1eddi b\u00ean nhau"]}, {"k": "p", "p": ["0442", "0416"], "t": "mod", "ch": 3, "c": "#23395d", "f": 1}, {"k": "d", "p": ["0331", "0424"], "t": "mod", "ch": 3, "c": "#23395d"}, {"k": "c", "p": ["0664"], "t": "red", "ch": 4, "lines": ["Song h\u1ef7 l\u00e2m m\u00f4n", "Tr\u0103m n\u0103m h\u1ea1nh ph\u00fac"]}, {"k": "p", "p": ["0707", "0680"], "t": "red", "ch": 4}, {"k": "d", "p": ["0701", "0693"], "t": "red", "ch": 4}, {"k": "c", "p": ["0862"], "t": "red", "ch": 5, "lines": ["Tr\u1ea7u xanh cau th\u1eafm \u0111\u01b0\u1ee3m t\u00ecnh", "V\u1ee3 ch\u1ed3ng son s\u1eaft ch\u00fang m\u00ecnh tr\u0103m n\u0103m"]}, {"k": "p", "p": ["0909", "0878"], "t": "red", "ch": 5, "f": 1}, {"k": "d", "p": ["0899", "0871"], "t": "red", "ch": 5}];
 const COVER=["0150", "0131"], END=["0148", "0125"];
 const SHOW=7200, SHOW2=8600, TITLE=8500, FADE=1700;
 
@@ -172,8 +184,8 @@ function words(parent,kind,end){
   return w;
 }
 function build(s,n){
-  const W=innerWidth,H=innerHeight,isTall=tall(), t=s.t||"cine", red=t==="red", v=el("div","scene "+t+" "+(isTall?"tall":"wide")), an=[], dur=time(s)+FADE*2+400, dir=n%2?1:-1, u=Math.min(W/100,H/56.25);
-  if(s.c)v.style.setProperty("--c",s.c);
+  const W=stage.clientWidth,H=stage.clientHeight,isTall=tall(), t=s.t||"cine", red=t==="red", v=el("div","scene "+t+" "+(isTall?"tall":"wide")), an=[], dur=time(s)+FADE*2+400, dir=n%2?1:-1, u=Math.min(W/100,H/56.25), low=isTall&&H/W<1.8;
+  if(s.c)v.style.setProperty("--c",s.c); stage.style.setProperty("--u",u+"px"); stage.style.setProperty("--h",H/100+"px"); stage.style.setProperty("--nm",low?8.4:10);
   const slow=(e,k,o)=>an.push(e.animate(k,{duration:dur,easing:"linear",fill:"both",...o}));
   const ease="cubic-bezier(.16,.7,.25,1)";
   const block=(x,y,w,h,from)=>{const b=el("div","block",v);Object.assign(b.style,{left:x+"px",top:y+"px",width:w+"px",height:h+"px",transformOrigin:from});
@@ -184,18 +196,22 @@ function build(s,n){
   if(red)el("div","line",v);
   if(s.k==="open"||s.k==="close"){
     photo(v,ids(s)[0],[0,0,W,H],an,dur,1);
-    el("div","shade",v).style.background=isTall?"linear-gradient(to top,rgba(14,18,9,.88) 0%,rgba(14,18,9,.72) 34%,rgba(14,18,9,0) 62%)"
+    el("div","shade",v).style.background=low?"linear-gradient(to top,rgba(14,18,9,.9) 0%,rgba(14,18,9,.78) 46%,rgba(14,18,9,0) 68%)":isTall?"linear-gradient(to top,rgba(14,18,9,.88) 0%,rgba(14,18,9,.72) 34%,rgba(14,18,9,0) 62%)"
       :"linear-gradient(to right,rgba(14,18,9,.74) 0%,rgba(14,18,9,.5) 40%,rgba(14,18,9,0) 68%)";
     [...words(v,"",s.k==="close").children].forEach((c,i)=>an.push(c.animate([{opacity:0,transform:"translateY(14px)"},{opacity:1,transform:"none"}],{duration:1800,delay:700+i*420,easing:ease,fill:"both"})));
   }else if(s.k==="c"){
-    // chapter opening: the title and one photo
-    if(red){
-      if(isTall){const w=W*.7;card(s.p[0],[(W-w)/2,H*.1,w,Math.min(w*1.35,H*.52)],1,500,true)}
+    // chapter opening: a wish in two lines and one photo
+    if(cine){
+      photo(v,s.p[0],isTall?[0,0,W,H*.72]:[W*.44,0,W*.56,H],an,dur,1);
+      el("div","shade",v).style.background=isTall?"linear-gradient(to top,#14170f 28%,rgba(20,23,15,.86) 36%,rgba(20,23,15,0) 58%)":"linear-gradient(to right,#14170f 44%,rgba(20,23,15,.7) 53%,rgba(20,23,15,0) 70%)";
+    }else if(red){
+      if(isTall){const w=low?H*.38:W*.7;card(s.p[0],[(W-w)/2,H*(low?.055:.1),w,low?H*.44:Math.min(w*1.35,H*.52)],1,500,true)}
       else{const ph=H-u*11,w=ph/1.42;card(s.p[0],[W*.72-w/2,(H-ph)/2,w,ph],1,500,true)}
-    }else if(isTall){photo(v,s.p[0],[0,0,W,H*.62],an,dur,1);block(0,H*.62,W,u*1.6,"left")}
+    }else if(isTall){const y=H*(low?.55:.62);photo(v,s.p[0],[0,0,W,y],an,dur,1);block(0,y,W,u*1.6,"left")}
     else{photo(v,s.p[0],[W*.48,0,W*.52,H],an,dur,1);block(W*.46,0,W*.02,H,"top")}
-    const w=el("div","words ch",v);w.innerHTML='<div class="kind">Kim Duy &amp; Tú Quyên</div><div class="names"><span></span></div><div class="rule"></div>';w.querySelector("span").textContent=s.title;
-    if(red){const g=document.createElementNS("http://www.w3.org/2000/svg","svg");g.setAttribute("viewBox","0 0 200 160");g.innerHTML=HY;const q=isTall?W*.17:u*6.4;g.style.cssText=`display:block;position:static;width:${q}px;height:${q*.8}px;margin:0 auto ${isTall?H*.014:u*1.6}px`;g.classList.add("hy");w.prepend(g)}
+    const w=el("div","words ch",v);w.innerHTML='<div class="kind">Kim Duy &amp; Tú Quyên</div><div class="pair"><span></span><span></span></div><div class="rule"></div>';const pr=w.querySelector(".pair");[...pr.children].forEach((x,i)=>x.textContent=s.lines[i]);v.fit=()=>{
+      const max=isTall?Math.min(W*.115,H*.062):u*6,room=isTall?W*.9:w.clientWidth*(red?.98:.88);pr.style.cssText="font-size:100px;display:inline-block";const need=pr.getBoundingClientRect().width;pr.style.cssText="font-size:"+Math.min(max,100*room/need)+"px"};
+    if(red){const g=document.createElementNS("http://www.w3.org/2000/svg","svg");g.setAttribute("viewBox","0 0 200 160");g.innerHTML=HY;const q=isTall?Math.min(W*.17,H*.095):u*6.4;g.style.cssText=`display:block;position:static;width:${q}px;height:${q*.8}px;margin:0 auto ${isTall?H*.014:u*1.6}px`;g.classList.add("hy");w.prepend(g)}
     [...w.children].forEach((c,i)=>an.push(c.animate([{opacity:0,transform:"translateY(14px)"},{opacity:1,transform:"none"}],{duration:1600,delay:900+i*330,easing:ease,fill:"both"})));
   }else if(s.k==="s"){
     const m=H*(red?.085:.075),h=H-m*2,w=h/1.5;
@@ -230,15 +246,15 @@ function build(s,n){
 async function show(i,quick){
   const my=++token; clearTimeout(timer); at=(i+list.length)%list.length; const s=list[at];
   await Promise.all(ids(s).map(load)); if(my!==token)return;
-  const old=cur, c=build(s,at); stage.append(c.v); cur=c;
-  if(s.k==="c"){ // a new chapter: its colour slides across, then the page opens
+  const old=cur, c=build(s,at); stage.append(c.v); cur=c; c.v.fit&&c.v.fit(); const turn=s.k==="c"&&s.t!=="cine";
+  if(turn){ // a new chapter: its colour slides across, then the page opens
     const sw=el("div","sweep",stage);sw.style.background=s.t==="red"?"#7d1417":s.c;
     sw.animate([{transform:"translateX(101%)"},{transform:"none",offset:.42},{transform:"none",offset:.52},{transform:"translateX(-101%)"}],{duration:quick?1500:2300,easing:"cubic-bezier(.65,0,.35,1)",fill:"both"}).finished.then(()=>sw.remove()).catch(()=>sw.remove());
     c.v.animate([{visibility:"hidden"},{visibility:"hidden"}],{duration:quick?690:1050});
   }
   if(old)old.an.forEach(a=>{if(playing&&a.playState==="paused")a.play()});
   c.v.getBoundingClientRect();
-  const f=c.v.animate([{opacity:0},{opacity:1}],s.k==="c"?{duration:60,delay:quick?680:1040,fill:"both"}:{duration:quick?700:FADE,easing:"ease-in-out",fill:"both"});
+  const f=c.v.animate([{opacity:0},{opacity:1}],turn?{duration:60,delay:quick?680:1040,fill:"both"}:{duration:quick?700:FADE,easing:"ease-in-out",fill:"both"});
   f.finished.then(()=>{if(old){old.an.forEach(a=>a.cancel());old.v.remove()}}).catch(()=>{});
   if(!playing)c.an.forEach(a=>{const t=a.effect.getComputedTiming();if(t.endTime<6000)return;a.pause()});
   arm(time(s));
@@ -252,10 +268,10 @@ function setPlay(p){
   else{left=Math.max(600,left-(performance.now()-since));clearTimeout(timer);cur&&cur.an.forEach(a=>{if(a.playState==="running")a.pause()});music.pause()}
 }
 
-/* Music: the songs stay on this computer. Nothing is uploaded. */
+/* Songs chosen from the computer stay on it. Nothing is uploaded. */
 const music={
   q:[],i:0,a:null,vol:.9,muted:false,errs:0,X:2600,
-  set(q){this.stop();this.q=q;this.i=0;this.errs=0;if(started&&playing)this.play();tell()},
+  set(q){this.stop();if(q.length)tube.off();this.q=q;this.i=0;this.errs=0;if(started&&playing)this.play();tell()},
   make(k){const a=new Audio(this.q[k].url);a.preload="auto";a.muted=this.muted;return a},
   start(k,fade){if(!this.q.length)return;this.i=(k+this.q.length)%this.q.length;
     const old=this.a,a=this.a=this.make(this.i);a.volume=fade?0:this.vol;
@@ -265,12 +281,36 @@ const music={
     a.addEventListener("error",()=>{if(a!==this.a)return;if(++this.errs<this.q.length)this.start(this.i+1)});
     a.play().catch(()=>{}); if(fade)this.ramp(a,this.vol); if(old)this.ramp(old,0,()=>{old.pause();old.removeAttribute("src")})},
   ramp(a,to,done){const from=a.volume,t0=performance.now(),id=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/this.X);a.volume=Math.max(0,Math.min(1,from+(to-from)*k));if(k===1){clearInterval(id);done&&done()}},60)},
-  play(){if(!this.a)this.start(this.i);else this.a.play().catch(()=>{})},
-  pause(){this.a&&this.a.pause()},
+  play(){if(!this.q.length){tube.play();return}if(!this.a)this.start(this.i);else this.a.play().catch(()=>{})},
+  next(){this.q.length?this.start(this.i+1,true):tube.next()},
+  pause(){this.a&&this.a.pause();tube.pause()},
   stop(){if(this.a){this.a.pause();this.a=null}},
-  mute(){this.muted=!this.muted;if(this.a)this.a.muted=this.muted}
+  mute(){this.muted=!this.muted;if(this.a)this.a.muted=this.muted;tube.mute(this.muted)}
 };
-function tell(t){$("#songs").textContent=t||(music.q.length?`Đã có ${music.q.length} bài hát, sẽ phát lần lượt và lặp lại.`:"Chưa có nhạc. Album vẫn chạy bình thường.")}
+/* Songs streamed by YouTube's own player, from the artists' and labels' uploads. Needs the internet, and a web address (not a file on the computer). */
+const SONGS=[["z1O8YIz5GHI", "Có Mình Và Ta - Nguyễn Vĩ"], ["lY5V4hSLWY8", "Risk It All - Bruno Mars"], ["IOe0tNoUGv8", "Em Đồng Ý - Đức Phúc x 911"], ["u2ah9tWTkmk", "Ordinary - Alex Warren"], ["QxXYWMIQAcQ", "để dành cho em - Dangrangto, DONAL"], ["SOJpE1KMUbo", "Raindance - Dave & Tems"], ["FN7ALfpGxiI", "Nơi Này Có Anh - Sơn Tùng M-TP"], ["yebNIHKAC4A", "Golden - HUNTR/X"], ["gJHSDZfJrRY", "See Tình - Hoàng Thùy Linh"], ["oIv_Y2RPQ_A", "Man I Need - Olivia Dean"], ["rIXhXaQ8tiM", "Ngày Đầu Tiên - Đức Phúc"], ["ekr2nIex040", "APT. - ROSÉ & Bruno Mars"], ["dwgYlChWX4o", "Say Yes - Suni Hạ Linh"], ["ko70cExuzZM", "The Fate of Ophelia - Taylor Swift"], ["HuyQKO7su04", "Hoàng Hôn - K&K"], ["5SWLi_8yoQs", "Dai Dai - Shakira & Burna Boy"], ["o7X2VnPcufU", "I'm Thinking About You - tlinh, Đức Phúc, RHYDER và các nghệ sĩ khác"], ["lIxQe1R5hs0", "Stateside - PinkPantheress & Zara Larsson"], ["js6JBdLzNn4", "Dù Cho Tận Thế - ERIK"], ["LUjn3RpkcKY", "Mistletoe - Justin Bieber"], ["yXQViqx6GMY", "All I Want for Christmas Is You - Mariah Carey"]];
+const tube={
+  on:/^https?:$/.test(location.protocol),p:null,ready:false,i:0,want:false,heard:false,errs:0,since:0,loaded:0,
+  init(){if(!this.on)return;
+    const f=document.createElement("iframe");f.title="YouTube";f.allow="autoplay; encrypted-media";f.referrerPolicy="strict-origin-when-cross-origin";
+    f.src=`https://www.youtube.com/embed/${SONGS[0][0]}?enablejsapi=1&playsinline=1&rel=0&fs=0&disablekb=1&iv_load_policy=3&origin=${encodeURIComponent(location.origin)}`;
+    $("#tube").append(f);$("#tube").hidden=false;
+    window.onYouTubeIframeAPIReady=()=>{this.p=new YT.Player(f,{events:{onReady:()=>{this.ready=true;if(music.muted)this.p.mute();if(this.want)this.go()},onStateChange:e=>this.state(e.data),onError:()=>this.fail()}})};
+    const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.append(s);
+    setInterval(()=>this.watch(),3000)},
+  go(){this.since=performance.now();if(this.loaded!==this.i){this.loaded=this.i;this.p.loadVideoById(SONGS[this.i][0])}else this.p.playVideo()},
+  play(){if(!this.on)return;this.want=true;if(this.ready)this.go()},
+  pause(){this.want=false;if(this.on&&this.ready)this.p.pauseVideo()},
+  next(){if(!this.on)return;this.i=(this.i+1)%SONGS.length;if(this.want&&this.ready)this.go()},
+  mute(m){if(this.on&&this.ready)m?this.p.mute():this.p.unMute()},
+  state(s){this.st=s;this.since=performance.now();if(s===1){this.heard=true;this.errs=0;$("#tap").hidden=true;if(!this.want)this.p.pauseVideo()}else if(s===0){this.next();if(SONGS.length===1)this.p.seekTo(0)}},
+  fail(){this.st=null;if(++this.errs<=SONGS.length)setTimeout(()=>this.next(),400)}, // a song that can't play is skipped
+  watch(){if(!this.on||!this.want||!started)return;const w=performance.now()-this.since;
+    if(!this.heard){if(w>6000)$("#tap").hidden=false}else if(this.st!==1&&this.st!==2&&w>45000){this.since=performance.now();this.next()}},
+  off(){if(!this.on)return;this.on=false;this.want=false;$("#tap").hidden=true;$("#tube").hidden=true;$("#tube").replaceChildren();layout();if(started)show(at,true)}
+};
+function layout(){const c=document.body.classList,t=tall();c.toggle("strip",tube.on&&t);c.toggle("side",tube.on&&!t&&innerHeight<620)}
+function tell(t){$("#songs").textContent=t||(music.q.length?`Đã có ${music.q.length} bài hát, sẽ phát lần lượt và lặp lại.`:tube.on?`Nhạc phát từ YouTube: ${SONGS.length} bài, bắt đầu với Có Mình Và Ta. Cần có mạng.`:"Chưa có nhạc. Album vẫn chạy bình thường.")}
 const isSong=f=>/^audio\//.test(f.type)||/\.(mp3|m4a|aac|wav|ogg|opus|flac)$/i.test(f.name);
 function take(files){
   const fs=[...files].filter(isSong).sort((a,b)=>a.name.localeCompare(b.name,"vi",{numeric:true}));
@@ -295,7 +335,7 @@ function begin(){
 }
 let hide=0;function wake(){if(!started)return;$("#bar").classList.add("on");stage.classList.remove("idle");clearTimeout(hide);hide=setTimeout(()=>{$("#bar").classList.remove("on");stage.classList.add("idle")},2600)}
 $("#go").onclick=begin; $("#pick").onclick=()=>$("#file").click(); $("#file").onchange=e=>take(e.target.files);
-$("#bPrev").onclick=()=>show(at-1,true); $("#bNext").onclick=()=>show(at+1,true); $("#bPlay").onclick=()=>setPlay(!playing); $("#bSong").onclick=()=>music.start(music.i+1,true); $("#bFull").onclick=full;
+$("#bPrev").onclick=()=>show(at-1,true); $("#bNext").onclick=()=>show(at+1,true); $("#bPlay").onclick=()=>setPlay(!playing); $("#bSong").onclick=()=>music.next(); $("#bFull").onclick=full;
 ["mousemove","touchstart"].forEach(t=>addEventListener(t,wake,{passive:true}));
 addEventListener("dragover",e=>e.preventDefault()); addEventListener("drop",e=>{e.preventDefault();take(e.dataTransfer.files)});
 addEventListener("keydown",e=>{
@@ -303,12 +343,12 @@ addEventListener("keydown",e=>{
   if(!started){if(k===" "&&document.activeElement===document.body){e.preventDefault();begin()}return}
   if(k===" "||k==="k"){e.preventDefault();document.activeElement.blur();setPlay(!playing);wake()}
   else if(k==="ArrowRight"||k==="PageDown"){e.preventDefault();show(at+1,true)} else if(k==="ArrowLeft"||k==="PageUp"){e.preventDefault();show(at-1,true)}
-  else if(/^n$/i.test(k))music.start(music.i+1,true); else if(/^m$/i.test(k))music.mute(); else if(/^f$/i.test(k))full();
+  else if(/^n$/i.test(k))music.next(); else if(/^m$/i.test(k))music.mute(); else if(/^f$/i.test(k))full();
 });
-let rs=0,was=tall();addEventListener("resize",()=>{clearTimeout(rs);rs=setTimeout(()=>{if(!started)return;
+let rs=0,was=tall();addEventListener("resize",()=>{clearTimeout(rs);rs=setTimeout(()=>{layout();if(!started)return;
   if(tall()!==was){const p=ids(list[at])[0];was=tall();list=makeList();at=Math.max(0,list.findIndex(s=>ids(s).includes(p)))}show(at,true)},260)});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&started)awake()});
-tell(); folder(); load(ids({k:"open"})[0]); document.fonts&&document.fonts.load("40px Vibes","Tú Quyên");
+tube.init(); layout(); tell(); folder(); load(ids({k:"open"})[0]); document.fonts&&document.fonts.load("40px Vibes","Tú Quyên");
 </script>
 </body>
 </html>
