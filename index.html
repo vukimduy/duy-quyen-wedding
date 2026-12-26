@@ -44,7 +44,7 @@ html,body{height:100%;background:var(--deep);color:var(--ivory);overflow:hidden;
 .tall .rule{width:22vw;margin:calc(var(--h)*2) auto}
 .tall .names i{line-height:1}
 .shade{position:absolute;inset:0}
-#start{cursor:pointer;position:fixed;inset:0;z-index:5;display:flex;overflow:auto;transition:opacity .9s}
+#start{position:fixed;inset:0;z-index:5;display:flex;overflow:auto;transition:opacity .9s}
 #start .bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 40%}
 #start .veil{position:fixed;inset:0;background:linear-gradient(90deg,rgba(14,18,9,.9) 0%,rgba(14,18,9,.82) 44%,rgba(14,18,9,.3) 60%,rgba(14,18,9,.1) 76%)}
 .panel{position:relative;text-align:center;width:44%;margin:auto auto auto 3.5%;padding:16px 0;--p:var(--u)}
@@ -52,8 +52,14 @@ html,body{height:100%;background:var(--deep);color:var(--ivory);overflow:hidden;
 .panel h1 b{font-weight:400;color:var(--champagne);font-size:.62em}
 .panel .date{font-size:calc(var(--p)*2.3);letter-spacing:.06em;margin-top:calc(var(--p)*.7)}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-.go{background:var(--ivory);color:#27301b;font-size:max(18px,calc(var(--p)*2));font-weight:500;padding:.55em 1.9em;border-radius:4px;margin-top:calc(var(--p)*2.8)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--p)*1.2);width:min(100%,21em);margin:calc(var(--p)*2.8) auto 0;font-size:max(18px,calc(var(--p)*2))}
+.go{background:var(--ivory);color:#27301b;font-weight:500;padding:.55em .5em;border:1px solid var(--ivory);border-radius:4px;white-space:nowrap}
 .go:hover{background:#fff}
+.go.line{background:rgba(14,18,9,.45);color:var(--ivory);border-color:rgba(251,246,234,.75)}
+.go.line:hover{background:rgba(251,246,234,.16)}
+#detail{outline:0}
+.panel{animation:come .5s ease-out}
+@keyframes come{from{opacity:0}}
 /* ceremony details: hour on the left, ceremony and place on the right */
 #info{margin:calc(var(--p)*1.8) auto 0;text-align:left;font-size:max(15px,calc(var(--p)*1.9));line-height:1.3}
 #info>div{display:grid;grid-template-columns:auto 1fr auto;column-gap:calc(var(--p)*1.3);align-items:center;padding:calc(var(--p)*1.05) calc(var(--p)*.4);border-top:1px solid rgba(233,211,164,.5)}
@@ -68,7 +74,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 #info a:hover{background:rgba(233,211,164,.18)}
 @media(max-aspect-ratio:1/1){
 #start .bg{object-position:50% 0}
-#start .veil{background:linear-gradient(180deg,rgba(14,18,9,.08) 0%,rgba(14,18,9,.12) 30%,rgba(14,18,9,.86) 47%,rgba(14,18,9,.94) 100%)}
+#start .veil{background:linear-gradient(180deg,rgba(14,18,9,.08) 0%,rgba(14,18,9,.1) 52%,rgba(14,18,9,.82) 74%,rgba(14,18,9,.92) 100%)}
+#start.info .veil{background:linear-gradient(180deg,rgba(14,18,9,.08) 0%,rgba(14,18,9,.12) 30%,rgba(14,18,9,.86) 47%,rgba(14,18,9,.94) 100%)}
 .panel{width:min(100%,640px);margin:auto auto 0;padding:33vh 16px max(3vh,env(safe-area-inset-bottom));--p:min(2vw,1vh)}
 .panel h1{font-size:min(10.8vw,calc(var(--p)*6))}
 #info{font-size:max(16px,calc(var(--p)*1.95))}
@@ -108,13 +115,18 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 <div id="start">
   <picture><source media="(max-aspect-ratio:1/1)" srcset="0131.jpg"><img class="bg" alt="" src="0150.jpg"></picture>
   <div class="veil"></div>
-  <div class="panel">
+  <section class="panel" id="home">
     <h1>Kim Duy <b>&amp;</b> Tú Quyên</h1>
     <p class="date">Chủ nhật, 27.12.2026</p>
-    <div id="info" hidden></div>
-    <button class="go" id="go">Chạm để mở album</button>
-    <input id="file" type="file" accept="audio/*,video/*,.mp3,.m4a,.mp4,.mov,.m4v,.aac,.wav,.ogg,.flac" multiple hidden>
-  </div>
+    <div class="acts"><button class="go" id="go">Xem album</button><button class="go line" id="more">Thông tin lễ cưới</button></div>
+  </section>
+  <section class="panel" id="detail" aria-label="Thông tin lễ cưới" tabindex="-1" hidden>
+    <h1>Kim Duy <b>&amp;</b> Tú Quyên</h1>
+    <p class="date">Chủ nhật, 27.12.2026</p>
+    <div id="info"></div>
+    <div class="acts"><button class="go" id="go2">Xem album</button><button class="go line" id="back">Quay lại</button></div>
+  </section>
+  <input id="file" type="file" accept="audio/*,video/*,.mp3,.m4a,.mp4,.mov,.m4v,.aac,.wav,.ogg,.flac" multiple hidden>
 </div>
 
 <div id="bar" role="toolbar" aria-label="Điều khiển">
@@ -133,7 +145,7 @@ const PHOTOS={"0145": {"r": 1.4997, "fx": 0.5, "t": 0.1, "b": 0.8, "s": 0.94}, "
 /* Six chapters of five photos. t: cine = dark, full screen photos; red = red and gold; mod = white with the colour c.
    Scenes for a TV or projector: c = the chapter opening, w = one wide photo, d = two whole photos, p = one large and one small photo, s = one whole photo. */
 const SCENES=[{"k": "c", "p": ["0060"], "t": "cine", "ch": 0, "lines": ["N\u1eafm tay nhau h\u00f4m nay", "\u0110i c\u00f9ng nhau tr\u1ecdn \u0111\u1eddi"]}, {"k": "w", "p": ["0145"], "t": "cine", "ch": 0}, {"k": "d", "p": ["0044", "0246", "0267"], "t": "cine", "ch": 0}, {"k": "c", "p": ["0614"], "t": "red", "ch": 1, "lines": ["Tr\u0103m n\u0103m t\u00ecnh vi\u00ean m\u00e3n", "B\u1ea1c \u0111\u1ea7u ngh\u0129a phu th\u00ea"]}, {"k": "w", "p": ["0598"], "t": "red", "ch": 1}, {"k": "p", "p": ["0610", "0617"], "t": "red", "ch": 1, "f": 1}, {"k": "s", "p": ["0601"], "t": "red", "ch": 1}, {"k": "c", "p": ["0735"], "t": "red", "ch": 2, "lines": ["S\u1eaft c\u1ea7m h\u00f2a h\u1ee3p", "Loan ph\u1ee5ng sum v\u1ea7y"]}, {"k": "p", "p": ["0804", "0825"], "t": "red", "ch": 2, "f": 1}, {"k": "d", "p": ["0741", "0760"], "t": "red", "ch": 2}, {"k": "c", "p": ["0401"], "t": "mod", "ch": 3, "c": "#23395d", "lines": ["M\u1ed9t l\u1eddi h\u1eb9n \u01b0\u1edbc", "Tr\u1ecdn \u0111\u1eddi b\u00ean nhau"]}, {"k": "p", "p": ["0442", "0416"], "t": "mod", "ch": 3, "c": "#23395d", "f": 1}, {"k": "d", "p": ["0331", "0424"], "t": "mod", "ch": 3, "c": "#23395d"}, {"k": "c", "p": ["0664"], "t": "red", "ch": 4, "lines": ["Song h\u1ef7 l\u00e2m m\u00f4n", "Tr\u0103m n\u0103m h\u1ea1nh ph\u00fac"]}, {"k": "p", "p": ["0707", "0680"], "t": "red", "ch": 4}, {"k": "d", "p": ["0701", "0693"], "t": "red", "ch": 4}, {"k": "c", "p": ["0862"], "t": "red", "ch": 5, "lines": ["Tr\u1ea7u xanh cau th\u1eafm \u0111\u01b0\u1ee3m t\u00ecnh", "V\u1ee3 ch\u1ed3ng son s\u1eaft ch\u00fang m\u00ecnh tr\u0103m n\u0103m"]}, {"k": "p", "p": ["0909", "0878"], "t": "red", "ch": 5, "f": 1}, {"k": "d", "p": ["0899", "0871"], "t": "red", "ch": 5}];
-/* Ceremony details on the first screen. Empty = the screen shows only the names, the date and the button. */
+/* Ceremony details, opened by "Thông tin lễ cưới" or by adding #thongtin to the address. */
 const INFO=[{"time": "08:00", "name": "Tiệc cưới", "home": "Tư gia nhà trai", "place": "Thôn Hòa Loan, xã Nhân Quyền, Bình Giang", "map": "https://www.google.com/maps/search/?api=1&query=20.848953247070312,106.20983123779297"}, {"time": "11:00", "name": "Lễ ăn hỏi", "home": "Tư gia nhà gái", "place": "Chợ Văn Thai, Cẩm Giàng", "map": "https://www.google.com/maps/search/?api=1&query=20.985628128051758,106.26543426513672"}, {"time": "14:00", "name": "Lễ thành hôn", "home": "Tư gia nhà trai", "map": "https://www.google.com/maps/search/?api=1&query=20.848953247070312,106.20983123779297"}];
 const COVER=["0150", "0131"], END=["0148", "0125"];
 const SHOW=7200, SHOW2=8600, TITLE=8500, FADE=1700;
@@ -326,7 +338,7 @@ async function take(files){
 const CLIP="videoplayback_wedding.mp4", PLACES=["nhac/","","../","../CV/","../Documents/CV/","../../Documents/CV/","../../CV/","../Documents/","../../Documents/","../../../Documents/CV/"];
 async function folder(){
   if(ONLINE)return free();
-  for(const p of PLACES)if(await probe(p+CLIP,30000)){if(!music.q.length){music.set([{name:CLIP,url:p+CLIP}]);tell("Đã tìm thấy clip nhạc cưới. Chạm để mở album là có nhạc.")}return}
+  for(const p of PLACES)if(await probe(p+CLIP,30000)){if(!music.q.length){music.set([{name:CLIP,url:p+CLIP}]);tell("Đã tìm thấy clip nhạc cưới. Bấm Xem album là có nhạc.")}return}
   const first=async(n,exts)=>{for(const e of exts){const u=`nhac/${n}.${e}`;if(await probe(u))return{name:n+"."+e,url:u}}};
   const one=await first("nhac",["mp4","m4a","mp3","mov","wav"]); if(one){if(!music.q.length)music.set([one]);return}
   const q=(await Promise.all(Array.from({length:40},(_,i)=>first(String(i+1).padStart(2,"0"),["mp3","m4a","mp4","wav","ogg"])))).filter(Boolean);
@@ -336,18 +348,25 @@ async function folder(){
 let lock=null;async function awake(){try{lock=await navigator.wakeLock.request("screen")}catch(e){}}
 const full=()=>{const d=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else if(d.requestFullscreen)d.requestFullscreen().catch(()=>{})};
 function begin(){
-  if(started)return; started=true; playing=true;
+  if(started)return; started=true; playing=true; if(location.hash)history.replaceState(null,"",location.pathname+location.search);
   const d=document.documentElement; if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().catch(()=>{});
   music.open(); music.play(); awake(); list=makeList(); $("#start").style.opacity=0; setTimeout(()=>$("#start").hidden=true,950); show(0); wake();
 }
 let hide=0;function wake(){if(!started)return;$("#bar").classList.add("on");stage.classList.remove("idle");clearTimeout(hide);hide=setTimeout(()=>{$("#bar").classList.remove("on");stage.classList.add("idle")},2600)}
-$("#start").onclick=begin; $("#file").onclick=e=>e.stopPropagation(); $("#file").onchange=e=>take(e.target.files);
+$("#go").onclick=$("#go2").onclick=begin;
+/* The details have their own address, so the Back button closes them and the link can be shared. */
+let inside=false;
+function view(){if(started)return;const on=location.hash==="#thongtin";$("#start").classList.toggle("info",on);$("#home").hidden=on;$("#detail").hidden=!on;$("#start").scrollTop=0;if(on)$("#detail").focus({preventScroll:true});else inside=false}
+addEventListener("hashchange",view); addEventListener("popstate",view);
+$("#more").onclick=()=>{inside=true;location.hash="thongtin"};
+$("#back").onclick=()=>{if(inside)history.back();else{history.replaceState(null,"",location.pathname+location.search);view()}};
+view(); $("#file").onchange=e=>take(e.target.files);
 $("#bPrev").onclick=()=>show(at-1,true); $("#bNext").onclick=()=>show(at+1,true); $("#bPlay").onclick=()=>setPlay(!playing); $("#bSong").onclick=()=>music.next(); $("#bFull").onclick=full;
 ["mousemove","touchstart"].forEach(t=>addEventListener(t,wake,{passive:true}));
 addEventListener("dragover",e=>e.preventDefault()); addEventListener("drop",e=>{e.preventDefault();take(e.dataTransfer.files)});
 addEventListener("keydown",e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return; const k=e.key; if(/^o$/i.test(k)){$("#file").click();return}
-  if(!started){if((k===" "||k==="Enter")&&document.activeElement===document.body){e.preventDefault();begin()}return}
+  if(!started){if(k==="Escape"&&!$("#detail").hidden)$("#back").click();if((k===" "||k==="Enter")&&!$("#home").hidden&&document.activeElement===document.body){e.preventDefault();begin()}return}
   if(k===" "||k==="k"){e.preventDefault();document.activeElement.blur();setPlay(!playing);wake()}
   else if(k==="ArrowRight"||k==="PageDown"){e.preventDefault();show(at+1,true)} else if(k==="ArrowLeft"||k==="PageUp"){e.preventDefault();show(at-1,true)}
   else if(/^n$/i.test(k))music.next(); else if(/^m$/i.test(k))music.mute(); else if(/^f$/i.test(k))full();
@@ -355,9 +374,9 @@ addEventListener("keydown",e=>{
 let rs=0,was=tall();addEventListener("resize",()=>{clearTimeout(rs);rs=setTimeout(()=>{if(!started)return;
   if(tall()!==was){const p=ids(list[at])[0];was=tall();list=makeList();at=Math.max(0,list.findIndex(s=>ids(s).includes(p)))}show(at,true)},260)});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&started)awake()});
-if(INFO.length){const box=$("#info");box.hidden=false;for(const e of INFO){const row=document.createElement("div"),t=document.createElement("time"),d=document.createElement("div");if(e.from){const s=document.createElement("small");s.textContent="Từ";t.append(s)}t.append(e.time);
+{const box=$("#info");for(const e of INFO){const row=document.createElement("div"),t=document.createElement("time"),d=document.createElement("div");if(e.from){const s=document.createElement("small");s.textContent="Từ";t.append(s)}t.append(e.time);
   for(const[n,x]of[["strong",e.name],["span",e.home]])if(x){const l=document.createElement(n);l.textContent=x;d.append(l)}
-  if(e.map){const l=document.createElement("a");l.href=e.map;l.target="_blank";l.rel="noopener noreferrer";l.textContent="Xem đường đi";l.setAttribute("aria-label","Xem đường đi đến "+e.home.toLowerCase());l.onclick=v=>v.stopPropagation();row.append(l)}
+  if(e.map){const l=document.createElement("a");l.href=e.map;l.target="_blank";l.rel="noopener noreferrer";l.textContent="Xem đường đi";l.setAttribute("aria-label","Xem đường đi đến "+e.home.toLowerCase());row.append(l)}
   row.prepend(t,d);if(e.place){const l=document.createElement("span");l.className="place";l.textContent=e.place;row.append(l)}else row.className="one";box.append(row)}}
 tell(); folder(); load(ids({k:"open"})[0]); document.fonts&&document.fonts.load("40px Vibes","Tú Quyên");
 </script>
