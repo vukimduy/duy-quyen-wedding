@@ -44,7 +44,7 @@ html,body{height:100%;background:var(--deep);color:var(--ivory);overflow:hidden;
 .tall .rule{width:22vw;margin:calc(var(--h)*2) auto}
 .tall .names i{line-height:1}
 .shade{position:absolute;inset:0}
-#start{position:fixed;inset:0;z-index:5;display:grid;place-items:center;overflow:auto;transition:opacity .9s}
+#start{cursor:pointer;position:fixed;inset:0;z-index:5;display:grid;place-items:center;overflow:auto;transition:opacity .9s}
 #start .bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
 #start .veil{position:fixed;inset:0;background:rgba(16,20,11,.62)}
 .panel{position:relative;text-align:center;padding:28px 22px;width:min(640px,100%)}
@@ -57,6 +57,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .go{display:block;width:100%;background:var(--ivory);color:#27301b;font-size:25px;font-weight:500;padding:15px 24px;border-radius:4px}
 .go:hover{background:#fff}
 .pick{display:block;width:100%;margin-top:12px;font-size:21px;padding:13px 20px;border-radius:4px;border:1px solid rgba(251,246,234,.55)}
+.online #pick,.online #songs{display:none}
+.credit{font-size:14px;line-height:1.45;margin:22px auto 0;max-width:520px;color:rgba(251,246,234,.74)}
 .pick:hover{background:rgba(251,246,234,.12)}
 :focus-visible{outline:2px solid var(--champagne);outline-offset:3px}
 #songs{font-size:19px;line-height:1.4;margin-top:18px;min-height:27px}
@@ -101,11 +103,12 @@ kbd{font:inherit;font-weight:500;color:var(--champagne)}
   <div class="panel">
     <h1><span>Kim Duy</span> <b>&amp;</b> <span>Tú Quyên</span></h1>
     <p class="date">27 . 12 . 2026</p>
-    <button class="go" id="go">Bắt đầu trình chiếu</button>
+    <button class="go" id="go">Chạm để mở album</button>
     <button class="pick" id="pick">Chọn nhạc từ máy</button>
     <input id="file" type="file" accept="audio/*,video/*,.mp3,.m4a,.mp4,.mov,.m4v,.aac,.wav,.ogg,.flac" multiple hidden>
     <p id="songs" aria-live="polite"></p>
     <p class="help"><kbd>Phím cách</kbd> dừng / tiếp tục, <kbd>← →</kbd> đổi ảnh, <kbd>N</kbd> bài kế tiếp, <kbd>M</kbd> tắt tiếng, <kbd>F</kbd> toàn màn hình</p>
+    <p class="credit" id="credit" hidden>Nhạc nền: Canon in D (Pachelbel) và Air on the G String (Bach), The United States Air Force Band. Nocturne Op. 9 No. 2 (Chopin), Frank Levy, Musopen. Bản thu thuộc phạm vi công cộng, nguồn Wikimedia Commons.</p>
   </div>
 </div>
 
@@ -261,27 +264,46 @@ function setPlay(p){
 /* How much of a long clip to play, in seconds, before it fades and starts again.
    Now: from 0:00 to 10:00. To skip the first 10 minutes instead, set MUSIC_START to 600. */
 const MUSIC_START=0, MUSIC_LENGTH=600;
+/* Background music that anyone may publish: public domain recordings, played from Wikimedia Commons.
+   Source pages: commons.wikimedia.org/wiki/File:Canon_(2004)_-_Strolling_Strings_-_United_States_Air_Force_Band.mp3
+   commons.wikimedia.org/wiki/File:Chopin_-_Nocturne_No._2_in_E-flat_major,_Op._9_No._2_(Frank_Levy).flac
+   commons.wikimedia.org/wiki/File:Air_-_Air_Force_Strings_-_United_States_Air_Force_Band.mp3
+   g = loudness, measured so that all three sound equally loud. s, e = first and last second that has sound. */
+const COMMONS="https://upload.wikimedia.org/wikipedia/commons/", FREE=[
+  {name:"Canon in D",g:.8,e:225,url:COMMONS+"1/12/Canon_%282004%29_-_Strolling_Strings_-_United_States_Air_Force_Band.mp3"},
+  {name:"Nocturne Op. 9 No. 2",g:1.1,e:269.5,url:COMMONS+"transcoded/8/89/Chopin_-_Nocturne_No._2_in_E-flat_major%2C_Op._9_No._2_%28Frank_Levy%29.flac/Chopin_-_Nocturne_No._2_in_E-flat_major%2C_Op._9_No._2_%28Frank_Levy%29.flac.mp3"},
+  {name:"Air on the G String",g:.42,s:3.4,e:180,url:COMMONS+"e/ec/Air_-_Air_Force_Strings_-_United_States_Air_Force_Band.mp3"}];
+const ONLINE=location.protocol!=="file:"; let isFree=false;
+function free(){if(music.q.length)return;isFree=true;music.set(FREE);$("#credit").hidden=false}
 /* Songs chosen from the computer stay on it. Nothing is uploaded. */
+const SILENCE="data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==";
+/* Two players take turns. Both are opened by the first tap, because a phone lets only those play on without a new tap. */
 const music={
-  q:[],i:0,a:null,vol:.9,muted:false,errs:0,X:2600,
-  set(q){this.stop();this.q=q;this.i=0;this.errs=0;if(started&&playing)this.play();tell()},
-  make(k){const a=new Audio(this.q[k].url);a.preload="auto";a.muted=this.muted;if(MUSIC_START)a.addEventListener("loadedmetadata",()=>{if(a.duration>MUSIC_START+30)a.currentTime=MUSIC_START});return a},
-  end(a){const s=a.duration>MUSIC_START+30?MUSIC_START:0;return Math.min(a.duration,s+MUSIC_LENGTH)},
-  start(k,fade){if(!this.q.length)return;this.i=(k+this.q.length)%this.q.length;
-    const old=this.a,a=this.a=this.make(this.i);a.volume=fade?0:this.vol;
-    a.addEventListener("timeupdate",()=>{if(a===this.a&&this.q.length&&isFinite(a.duration)&&a.duration>12&&this.end(a)-a.currentTime<this.X/1000)this.start(this.i+1,true)});
-    a.addEventListener("ended",()=>{if(a===this.a)this.start(this.i+1)});
-    a.addEventListener("playing",()=>{this.errs=0});
-    a.addEventListener("error",()=>{if(a!==this.a)return;if(++this.errs<this.q.length)this.start(this.i+1)});
-    a.play().catch(()=>{}); if(fade)this.ramp(a,this.vol); if(old)this.ramp(old,0,()=>{old.pause();old.removeAttribute("src")})},
-  ramp(a,to,done){const from=a.volume,t0=performance.now(),id=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/this.X);a.volume=Math.max(0,Math.min(1,from+(to-from)*k));if(k===1){clearInterval(id);done&&done()}},60)},
+  q:[],i:0,a:null,vol:.9,muted:false,errs:0,X:2600,els:[new Audio(),new Audio()],n:0,soft:true,opened:false,
+  set(q){this.stop();this.q=q;this.i=0;this.errs=0;if(started&&playing)this.play();else if(q.length)this.ready(this.els[this.n^1],0);tell()},
+  gain(k){const s=this.q[k];return Math.min(1,this.vol*(s&&s.g||1))},
+  ready(a,k){const u=this.q[k].url;clearInterval(a.ramping);if(a.want===u&&a.src&&!a.error&&a.currentTime<=(this.q[k].s||MUSIC_START))return;a.want=u;a.cut=this.q[k];a.preload="auto";a.src=u;
+    a.onloadedmetadata=()=>{const s=a.cut.s||MUSIC_START;if(s&&a.duration>s+30)a.currentTime=s}},
+  drop(a){a.pause();a.want="";a.removeAttribute("src");a.load()},
+  end(a){const s=a.duration>MUSIC_START+30?MUSIC_START:0;return Math.min(a.duration,a.cut&&a.cut.e||1e9,s+MUSIC_LENGTH)},
+  start(k,fade){if(!this.q.length)return;this.i=k=(k+this.q.length)%this.q.length;
+    const old=this.a,a=this.a=this.els[this.n^=1];fade=fade&&this.soft;this.ready(a,k);a.muted=this.muted;a.volume=fade?0:this.gain(k);
+    a.ontimeupdate=()=>{if(a===this.a&&this.q.length&&isFinite(a.duration)&&a.duration>12&&this.end(a)-a.currentTime<(this.soft?this.X/1000:.35))this.start(this.i+1,true)};
+    a.onended=()=>{if(a===this.a)this.start(this.i+1)};
+    a.onplaying=()=>{this.errs=0};
+    a.onerror=()=>{if(a!==this.a||!a.want)return;if(++this.errs<this.q.length)this.start(this.i+1);else setTimeout(()=>{if(a===this.a&&playing){this.errs=0;a.want="";this.start(this.i)}},8000)};
+    a.play().catch(()=>{}); if(fade)this.ramp(a,this.gain(k)); if(old&&old!==a){if(this.soft)this.ramp(old,0,()=>this.drop(old));else this.drop(old)}},
+  ramp(a,to,done){clearInterval(a.ramping);const from=a.volume,t0=performance.now();a.ramping=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/this.X);a.volume=Math.max(0,Math.min(1,from+(to-from)*k));if(k===1){clearInterval(a.ramping);done&&done()}},60)},
+  /* Called in the first tap. iPhone ignores the volume, so there the songs follow each other without the fade. */
+  open(){if(this.opened)return;this.opened=true;const t=this.els[this.n];t.volume=.5;this.soft=Math.abs(t.volume-.5)<.01;
+    if(!t.want){t.src=SILENCE;t.play().then(()=>{if(!t.want)t.pause()}).catch(()=>{})}},
   play(){if(!this.a)this.start(this.i);else this.a.play().catch(()=>{})},
   next(){this.start(this.i+1,true)},
-  pause(){this.a&&this.a.pause()},
-  stop(){if(this.a){this.a.pause();this.a=null}},
-  mute(){this.muted=!this.muted;if(this.a)this.a.muted=this.muted}
+  pause(){this.els.forEach(a=>{if(a.want)a.pause()})},
+  stop(){this.els.forEach(a=>{clearInterval(a.ramping);if(a.want)this.drop(a)});this.a=null},
+  mute(){this.muted=!this.muted;this.els.forEach(a=>a.muted=this.muted)}
 };
-function tell(t){$("#songs").textContent=t||(music.q.length===1?`Đã có nhạc: ${music.q[0].name}. Nhạc sẽ lặp lại.`:music.q.length?`Đã có ${music.q.length} bài hát, sẽ phát lần lượt và lặp lại.`:"Chưa có nhạc. Album vẫn chạy bình thường.")}
+function tell(t){$("#songs").textContent=t||(isFree&&music.q===FREE?"Không thấy clip nhạc cưới trên máy này. Album sẽ dùng nhạc nền trên mạng.":music.q.length===1?`Đã có nhạc: ${music.q[0].name}. Nhạc sẽ lặp lại.`:music.q.length?`Đã có ${music.q.length} bài hát, sẽ phát lần lượt và lặp lại.`:"Chưa có nhạc. Album vẫn chạy bình thường.")}
 const isSong=f=>/^(audio|video)\//.test(f.type)||/\.(mp3|m4a|mp4|mov|m4v|webm|aac|wav|ogg|opus|flac)$/i.test(f.name);
 /* A song or a video clip: only its sound is played, the picture of a clip is never shown. */
 const probe=(u,wait=8000)=>new Promise(r=>{const a=new Audio();const end=k=>{clearTimeout(t);a.removeAttribute("src");r(k)},t=setTimeout(()=>end(false),wait);a.preload="metadata";a.onloadedmetadata=()=>end(true);a.onerror=()=>end(false);a.src=u});
@@ -290,18 +312,18 @@ async function take(files){
   if(!fs.length){tell("Không thấy tệp nhạc nào trong các tệp vừa chọn.");return}
   const q=fs.map(f=>({name:f.name,url:URL.createObjectURL(f)})), ok=await Promise.all(q.map(s=>probe(s.url))), good=q.filter((s,i)=>ok[i]);
   if(!good.length){tell("Trình duyệt không phát được tệp này. Hãy dùng tệp mp4, m4a hoặc mp3.");return}
-  music.set(good);
+  $("#credit").hidden=true; music.set(good);
 }
 /* The downloaded copy finds the wedding clip by its own name, in the album folder or in the Mac's Documents or CV folder.
    Then it looks in the "nhac" folder for nhac.mp4 (or .m4a, .mp3, .mov), then for songs named 01.mp3, 02.mp3 ... */
 const CLIP="videoplayback_wedding.mp4", PLACES=["nhac/","","../","../CV/","../Documents/CV/","../../Documents/CV/","../../CV/","../Documents/","../../Documents/","../../../Documents/CV/"];
 async function folder(){
-  if(location.protocol!=="file:")return;
-  for(const p of PLACES)if(await probe(p+CLIP,30000)){if(!music.q.length){music.set([{name:CLIP,url:p+CLIP}]);tell("Đã tìm thấy clip nhạc cưới. Bấm Bắt đầu trình chiếu là có nhạc.")}return}
+  if(ONLINE)return free();
+  for(const p of PLACES)if(await probe(p+CLIP,30000)){if(!music.q.length){music.set([{name:CLIP,url:p+CLIP}]);tell("Đã tìm thấy clip nhạc cưới. Chạm để mở album là có nhạc.")}return}
   const first=async(n,exts)=>{for(const e of exts){const u=`nhac/${n}.${e}`;if(await probe(u))return{name:n+"."+e,url:u}}};
   const one=await first("nhac",["mp4","m4a","mp3","mov","wav"]); if(one){if(!music.q.length)music.set([one]);return}
   const q=(await Promise.all(Array.from({length:40},(_,i)=>first(String(i+1).padStart(2,"0"),["mp3","m4a","mp4","wav","ogg"])))).filter(Boolean);
-  if(q.length&&!music.q.length)music.set(q);
+  if(q.length&&!music.q.length)music.set(q); else free();
 }
 
 let lock=null;async function awake(){try{lock=await navigator.wakeLock.request("screen")}catch(e){}}
@@ -309,16 +331,16 @@ const full=()=>{const d=document.documentElement;if(document.fullscreenElement)d
 function begin(){
   if(started)return; started=true; playing=true;
   const d=document.documentElement; if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().catch(()=>{});
-  music.play(); awake(); list=makeList(); $("#start").style.opacity=0; setTimeout(()=>$("#start").hidden=true,950); show(0); wake();
+  music.open(); music.play(); awake(); list=makeList(); $("#start").style.opacity=0; setTimeout(()=>$("#start").hidden=true,950); show(0); wake();
 }
 let hide=0;function wake(){if(!started)return;$("#bar").classList.add("on");stage.classList.remove("idle");clearTimeout(hide);hide=setTimeout(()=>{$("#bar").classList.remove("on");stage.classList.add("idle")},2600)}
-$("#go").onclick=begin; $("#pick").onclick=()=>$("#file").click(); $("#file").onchange=e=>take(e.target.files);
+$("#start").onclick=begin; $("#pick").onclick=e=>{e.stopPropagation();$("#file").click()}; $("#file").onclick=e=>e.stopPropagation(); $("#file").onchange=e=>take(e.target.files);
 $("#bPrev").onclick=()=>show(at-1,true); $("#bNext").onclick=()=>show(at+1,true); $("#bPlay").onclick=()=>setPlay(!playing); $("#bSong").onclick=()=>music.next(); $("#bFull").onclick=full;
 ["mousemove","touchstart"].forEach(t=>addEventListener(t,wake,{passive:true}));
 addEventListener("dragover",e=>e.preventDefault()); addEventListener("drop",e=>{e.preventDefault();take(e.dataTransfer.files)});
 addEventListener("keydown",e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return; const k=e.key;
-  if(!started){if(k===" "&&document.activeElement===document.body){e.preventDefault();begin()}return}
+  if(!started){if((k===" "||k==="Enter")&&document.activeElement===document.body){e.preventDefault();begin()}return}
   if(k===" "||k==="k"){e.preventDefault();document.activeElement.blur();setPlay(!playing);wake()}
   else if(k==="ArrowRight"||k==="PageDown"){e.preventDefault();show(at+1,true)} else if(k==="ArrowLeft"||k==="PageUp"){e.preventDefault();show(at-1,true)}
   else if(/^n$/i.test(k))music.next(); else if(/^m$/i.test(k))music.mute(); else if(/^f$/i.test(k))full();
@@ -326,7 +348,7 @@ addEventListener("keydown",e=>{
 let rs=0,was=tall();addEventListener("resize",()=>{clearTimeout(rs);rs=setTimeout(()=>{if(!started)return;
   if(tall()!==was){const p=ids(list[at])[0];was=tall();list=makeList();at=Math.max(0,list.findIndex(s=>ids(s).includes(p)))}show(at,true)},260)});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&started)awake()});
-tell(); folder(); load(ids({k:"open"})[0]); document.fonts&&document.fonts.load("40px Vibes","Tú Quyên");
+document.documentElement.classList.toggle("online",ONLINE); tell(); folder(); load(ids({k:"open"})[0]); document.fonts&&document.fonts.load("40px Vibes","Tú Quyên");
 </script>
 </body>
 </html>
