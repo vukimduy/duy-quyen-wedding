@@ -196,14 +196,14 @@ function build(s,n){
   if(red)el("div","line",v);
   if(s.k==="open"||s.k==="close"){
     photo(v,ids(s)[0],[0,0,W,H],an,dur,1);
-    el("div","shade",v).style.background=low?"linear-gradient(to top,rgba(14,18,9,.9) 0%,rgba(14,18,9,.78) 46%,rgba(14,18,9,0) 68%)":isTall?"linear-gradient(to top,rgba(14,18,9,.88) 0%,rgba(14,18,9,.72) 34%,rgba(14,18,9,0) 62%)"
-      :"linear-gradient(to right,rgba(14,18,9,.74) 0%,rgba(14,18,9,.5) 40%,rgba(14,18,9,0) 68%)";
+    el("div","shade",v).style.background=low?"linear-gradient(to top,rgba(14,18,9,.9) 0%,rgba(14,18,9,.76) 43%,rgba(14,18,9,0) 60%)":isTall?"linear-gradient(to top,rgba(14,18,9,.88) 0%,rgba(14,18,9,.72) 34%,rgba(14,18,9,0) 62%)"
+      :"linear-gradient(to right,rgba(14,18,9,.76) 0%,rgba(14,18,9,.6) 32%,rgba(14,18,9,0) 48%)";
     [...words(v,"",s.k==="close").children].forEach((c,i)=>an.push(c.animate([{opacity:0,transform:"translateY(14px)"},{opacity:1,transform:"none"}],{duration:1800,delay:700+i*420,easing:ease,fill:"both"})));
   }else if(s.k==="c"){
     // chapter opening: a wish in two lines and one photo
     if(cine){
-      photo(v,s.p[0],isTall?[0,0,W,H*.72]:[W*.44,0,W*.56,H],an,dur,1);
-      el("div","shade",v).style.background=isTall?"linear-gradient(to top,#14170f 28%,rgba(20,23,15,.86) 36%,rgba(20,23,15,0) 58%)":"linear-gradient(to right,#14170f 44%,rgba(20,23,15,.7) 53%,rgba(20,23,15,0) 70%)";
+      photo(v,s.p[0],isTall?[0,0,W,H*.72]:[W*.47,0,W*.53,H],an,dur,1);
+      el("div","shade",v).style.background=isTall?"linear-gradient(to top,#14170f 28%,rgba(20,23,15,.86) 35%,rgba(20,23,15,0) 50%)":"linear-gradient(to right,#14170f 47%,rgba(20,23,15,.6) 49.5%,rgba(20,23,15,0) 53%)";
     }else if(red){
       if(isTall){const w=low?H*.38:W*.7;card(s.p[0],[(W-w)/2,H*(low?.055:.1),w,low?H*.44:Math.min(w*1.35,H*.52)],1,500,true)}
       else{const ph=H-u*11,w=ph/1.42;card(s.p[0],[W*.72-w/2,(H-ph)/2,w,ph],1,500,true)}
