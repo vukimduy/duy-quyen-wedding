@@ -295,7 +295,7 @@ const tube={
     const f=document.createElement("iframe");f.title="YouTube";f.allow="autoplay; encrypted-media";f.referrerPolicy="strict-origin-when-cross-origin";
     f.src=`https://www.youtube.com/embed/${SONGS[0][0]}?enablejsapi=1&playsinline=1&rel=0&fs=0&disablekb=1&iv_load_policy=3&origin=${encodeURIComponent(location.origin)}`;
     $("#tube").append(f);$("#tube").hidden=false;
-    window.onYouTubeIframeAPIReady=()=>{this.p=new YT.Player(f,{events:{onReady:()=>{this.ready=true;if(music.muted)this.p.mute();if(this.want)this.go()},onStateChange:e=>this.state(e.data),onError:()=>this.fail()}})};
+    window.onYouTubeIframeAPIReady=()=>{this.p=new YT.Player(f,{events:{onReady:()=>{this.ready=true;this.p.setVolume(100);music.muted?this.p.mute():this.p.unMute();if(this.want)this.go()},onStateChange:e=>this.state(e.data),onError:()=>this.fail()}})};
     const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.append(s);
     setInterval(()=>this.watch(),3000)},
   go(){this.since=performance.now();if(this.loaded!==this.i){this.loaded=this.i;this.p.loadVideoById(SONGS[this.i][0])}else this.p.playVideo()},
