@@ -283,46 +283,71 @@ function setPlay(p){
 /* How much of a long clip to play, in seconds, before it fades and starts again.
    Now: from 0:00 to 10:00. To skip the first 10 minutes instead, set MUSIC_START to 600. */
 const MUSIC_START=0, MUSIC_LENGTH=600;
-/* Background music that anyone may publish: public domain recordings, played from Wikimedia Commons.
-   Source pages: commons.wikimedia.org/wiki/File:Canon_(2004)_-_Strolling_Strings_-_United_States_Air_Force_Band.mp3
-   commons.wikimedia.org/wiki/File:Chopin_-_Nocturne_No._2_in_E-flat_major,_Op._9_No._2_(Frank_Levy).flac
-   commons.wikimedia.org/wiki/File:Air_-_Air_Force_Strings_-_United_States_Air_Force_Band.mp3
-   g = loudness, measured so that all three sound equally loud. s, e = first and last second that has sound. */
+/* Background music that anyone may publish, played from Wikimedia Commons in random order.
+   Composers, performers and licences are listed in README.md. The page of each recording is commons.wikimedia.org/wiki/File: plus its file name.
+   g = loudness, measured so that they sound about equally loud. s, e = first and last second that has music. */
 const COMMONS="https://upload.wikimedia.org/wikipedia/commons/", FREE=[
-  {name:"Canon in D",g:.8,e:225,url:COMMONS+"1/12/Canon_%282004%29_-_Strolling_Strings_-_United_States_Air_Force_Band.mp3"},
-  {name:"Nocturne Op. 9 No. 2",g:1.1,e:269.5,url:COMMONS+"transcoded/8/89/Chopin_-_Nocturne_No._2_in_E-flat_major%2C_Op._9_No._2_%28Frank_Levy%29.flac/Chopin_-_Nocturne_No._2_in_E-flat_major%2C_Op._9_No._2_%28Frank_Levy%29.flac.mp3"},
-  {name:"Air on the G String",g:.42,s:3.4,e:180,url:COMMONS+"e/ec/Air_-_Air_Force_Strings_-_United_States_Air_Force_Band.mp3"}];
+  {name:"Canon in D",g:0.67,e:225,file:"1/12/Canon_%282004%29_-_Strolling_Strings_-_United_States_Air_Force_Band.mp3"},
+  {name:"Air on the G String",g:0.37,s:3.4,e:180,file:"e/ec/Air_-_Air_Force_Strings_-_United_States_Air_Force_Band.mp3"},
+  {name:"Strauss Waltz Medley",g:0.5,e:293,file:"4/48/USAF_Band_Strauss_Waltz_Medley.ogg"},
+  {name:"Jesu, Joy of Man's Desiring, BWV 147",g:0.7,s:0.8,e:193.6,file:"2/27/Bach%2C_BWV_147%2C_10._Jesus_bleibet_meine_Freude.ogg"},
+  {name:"Salut d'amour, Op. 12",g:1.11,s:2.4,e:155,file:"7/7c/Edward_Elgar_-_Salut_d%27amour%2C_Op._12_-_Emanuel_Salvador_and_Pau_Casan_%282011%29.ogg"},
+  {name:"The Swan",g:0.7,e:155,file:"d/db/JOHN_MICHEL_CELLO-SAINT_SAENS_CARNIVAL_OF_ANIMALS_THE_SWAN.ogg"},
+  {name:"Morning Mood",g:0.99,e:228.4,file:"c/c2/Grieg_-_Peer_Gynt_Suite_No._1%2C_Op._46_-_I._Morning_Mood_%28Musopen_Symphony%29.flac"},
+  {name:"Holberg Suite, Praeludium",g:1.11,e:153,file:"0/08/Grieg%27s_Suite_for_Strings%2C_Op._40%2C_%22From_Holberg%E2%80%99s_Time%22_-_I._Praeludium_-_Chamber_Orchestra_-_United_States_Marine_Band.mp3"},
+  {name:"Water Music, Alla Hornpipe",g:1.1,s:0.6,e:228,file:"5/5c/Handel%27s_Water_Music_-_12._Alla_hornpipe_-_Chamber_Orchestra_-_United_States_Marine_Band.opus"},
+  {name:"The Marriage of Figaro, Overture",g:0.64,e:240.4,file:"d/d2/Mozart_-_Le_nozze_di_Figaro%2C_K492_-_Overture_%28Musopen_Symphony%29.flac"},
+  {name:"Arrival of the Queen of Sheba",g:1.11,e:200.4,file:"2/2d/Handel_-_Arrival_of_the_Queen_of_Sheba.ogg"},
+  {name:"String Quartet No. 2, Notturno",g:1.11,e:546,file:"5/5a/Borodin_-_String_Quartet_No._2_in_D_major_-_III._Notturno._Andante_%28Musopen_String_Quartet%29.flac"},
+  {name:"Waltz of the Flowers",g:1.11,s:0.8,e:443,file:"b/b5/Waltz_of_the_Flowers_-_Concert_Band_-_United_States_Air_Force_Band.mp3"},
+  {name:"The Four Seasons, Spring, Allegro",g:1.0,e:214,file:"f/ff/Vivaldi_-_Four_Seasons_1_Spring_mvt_1_Allegro_-_John_Harrison_violin.oga"},
+  {name:"Méditation from Thaïs",g:0.73,e:238,file:"9/95/Jules_Massenet_-_Meditation_from_Thais_-_David_Hernando_Vitores_-_Kayoko_Morimoto_%28Wasei_Duo%29.ogg"},
+  {name:"La Traviata, Brindisi",g:1.11,e:179.5,file:"3/3a/%22Brindisi%22_from_La_Traviata_-_Singing_Sergeants_-_United_States_Air_Force_Band.mp3"},
+  {name:"Allegro in C Major",g:0.54,s:3.2,e:409,file:"c/cd/Allegro_in_C_Major_-_Air_Force_Strings_-_United_States_Air_Force_Band.mp3"}].map(s=>({...s,url:/\.mp3$/.test(s.file)?COMMONS+s.file:COMMONS+"transcoded/"+s.file+"/"+s.file.split("/").pop()+".mp3"}));
+/* Every piece once, in a new order each time, and never the one that has just played first. */
+function shuffled(last){const q=[...FREE];for(let i=q.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[q[i],q[j]]=[q[j],q[i]]}
+  if(last&&q.length>1&&q[0].url===last.url)q.push(q.shift());return q}
 const ONLINE=location.protocol!=="file:"; let isFree=false;
-function free(){if(music.q.length)return;isFree=true;music.set(FREE)}
+function free(){if(music.q.length)return;isFree=true;music.set(shuffled(),true)}
 /* Songs chosen from the computer stay on it. Nothing is uploaded. */
 const SILENCE="data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==";
 /* Two players take turns. Both are opened by the first tap, because a phone lets only those play on without a new tap. */
 const music={
-  q:[],i:0,a:null,vol:.9,muted:false,errs:0,X:2600,els:[new Audio(),new Audio()],n:0,soft:true,opened:false,
-  set(q){this.stop();this.q=q;this.i=0;this.errs=0;if(started&&playing)this.play();else if(q.length)this.ready(this.els[this.n^1],0);tell()},
+  q:[],i:0,nx:1,mix:false,a:null,vol:.9,muted:false,errs:0,X:2600,els:[new Audio(),new Audio()],n:0,soft:true,opened:false,
+  set(q,mix){this.stop();this.q=q;this.mix=!!mix;this.i=0;this.nx=1;this.errs=0;if(started&&playing)this.play();else if(q.length)this.ready(this.els[this.n^1],0);tell()},
   gain(k){const s=this.q[k];return Math.min(1,this.vol*(s&&s.g||1))},
-  ready(a,k){const u=this.q[k].url;clearInterval(a.ramping);if(a.want===u&&a.src&&!a.error&&a.currentTime<=(this.q[k].s||MUSIC_START))return;a.want=u;a.cut=this.q[k];a.preload="auto";a.src=u;
-    a.onloadedmetadata=()=>{const s=a.cut.s||MUSIC_START;if(s&&a.duration>s+30)a.currentTime=s}},
+  ready(a,k){const u=this.q[k].url;clearInterval(a.ramping);if(a.want===u&&a.src&&!a.error&&a.currentTime<=(this.q[k].s||MUSIC_START)+.3)return;a.want=u;a.cut=this.q[k];a.preload="auto";a.src=u;
+    a.onloadedmetadata=()=>{const s=a.cut.s||MUSIC_START;if(s&&a.duration>s+30)a.currentTime=s};
+    a.onerror=()=>this.fail(a)},
+  /* Which song number k is. The free pieces are shuffled again each time all of them have played. */
+  at(k){if(this.mix)while(k>=this.q.length)this.q.push(...shuffled(this.q[this.q.length-1]));return (k+this.q.length)%this.q.length},
+  /* A song that does not load is passed over. When none loads, it waits a little and tries again. */
+  fail(a){if(!a.want)return;const n=this.mix?FREE.length:this.q.length;
+    if(a!==this.a){a.want="";if(++this.errs<n)this.ready(a,this.nx=this.at(this.nx+1));return}
+    if(++this.errs<n)this.start(this.nx);else setTimeout(()=>{if(a===this.a&&playing){this.errs=0;a.want="";this.start(this.nx)}},8000)},
+  /* Runs every second: a free piece that stands still for 15 seconds counts as one that does not load. */
+  watch(){const a=this.a;if(!a||!this.mix||!playing||a.paused||a.currentTime!==this.pos){this.pos=a&&a.currentTime;this.still=0}else if(++this.still>=15){this.still=0;this.fail(a)}},
   drop(a){a.pause();a.want="";a.removeAttribute("src");a.load()},
   end(a){const s=a.duration>MUSIC_START+30?MUSIC_START:0;return Math.min(a.duration,a.cut&&a.cut.e||1e9,s+MUSIC_LENGTH)},
-  start(k,fade){if(!this.q.length)return;this.i=k=(k+this.q.length)%this.q.length;
+  start(k,fade){if(!this.q.length)return;this.i=k=this.at(k);this.nx=this.at(k+1);this.still=0;
     const old=this.a,a=this.a=this.els[this.n^=1];fade=fade&&this.soft;this.ready(a,k);a.muted=this.muted;a.volume=fade?0:this.gain(k);
-    a.ontimeupdate=()=>{if(a===this.a&&this.q.length&&isFinite(a.duration)&&a.duration>12&&this.end(a)-a.currentTime<(this.soft?this.X/1000:.35))this.start(this.i+1,true)};
-    a.onended=()=>{if(a===this.a)this.start(this.i+1)};
+    a.ontimeupdate=()=>{if(a!==this.a||!this.q.length||!isFinite(a.duration)||a.duration<=12)return;const rest=this.end(a)-a.currentTime,b=this.els[this.n^1];
+      if(rest<(this.soft?this.X/1000:.35))this.start(this.nx,true);else if(rest<25&&b!==a&&!b.want&&this.q.length>1&&this.errs===0)this.ready(b,this.nx)};
+    a.onended=()=>{if(a===this.a)this.start(this.nx)};
     a.onplaying=()=>{this.errs=0};
-    a.onerror=()=>{if(a!==this.a||!a.want)return;if(++this.errs<this.q.length)this.start(this.i+1);else setTimeout(()=>{if(a===this.a&&playing){this.errs=0;a.want="";this.start(this.i)}},8000)};
     a.play().catch(()=>{}); if(fade)this.ramp(a,this.gain(k)); if(old&&old!==a){if(this.soft)this.ramp(old,0,()=>this.drop(old));else this.drop(old)}},
   ramp(a,to,done){clearInterval(a.ramping);const from=a.volume,t0=performance.now();a.ramping=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/this.X);a.volume=Math.max(0,Math.min(1,from+(to-from)*k));if(k===1){clearInterval(a.ramping);done&&done()}},60)},
   /* Called in the first tap. iPhone ignores the volume, so there the songs follow each other without the fade. */
   open(){if(this.opened)return;this.opened=true;const t=this.els[this.n];t.volume=.5;this.soft=Math.abs(t.volume-.5)<.01;
     if(!t.want){t.src=SILENCE;t.play().then(()=>{if(!t.want)t.pause()}).catch(()=>{})}},
   play(){if(!this.a)this.start(this.i);else this.a.play().catch(()=>{})},
-  next(){this.start(this.i+1,true)},
+  next(){this.start(this.nx,true)},
   pause(){this.els.forEach(a=>{if(a.want)a.pause()})},
   stop(){this.els.forEach(a=>{clearInterval(a.ramping);if(a.want)this.drop(a)});this.a=null},
   mute(){this.muted=!this.muted;this.els.forEach(a=>a.muted=this.muted)}
 };
-function tell(t){$("#start").dataset.music=t||(isFree&&music.q===FREE?"Không thấy clip nhạc cưới trên máy này. Album sẽ dùng nhạc nền trên mạng.":music.q.length===1?`Đã có nhạc: ${music.q[0].name}. Nhạc sẽ lặp lại.`:music.q.length?`Đã có ${music.q.length} bài hát, sẽ phát lần lượt và lặp lại.`:"Chưa có nhạc. Album vẫn chạy bình thường.")}
+setInterval(()=>music.watch(),1000);
+function tell(t){$("#start").dataset.music=t||(music.mix?"Không thấy clip nhạc cưới trên máy này. Album sẽ dùng nhạc nền trên mạng.":music.q.length===1?`Đã có nhạc: ${music.q[0].name}. Nhạc sẽ lặp lại.`:music.q.length?`Đã có ${music.q.length} bài hát, sẽ phát lần lượt và lặp lại.`:"Chưa có nhạc. Album vẫn chạy bình thường.")}
 const isSong=f=>/^(audio|video)\//.test(f.type)||/\.(mp3|m4a|mp4|mov|m4v|webm|aac|wav|ogg|opus|flac)$/i.test(f.name);
 /* A song or a video clip: only its sound is played, the picture of a clip is never shown. */
 const probe=(u,wait=8000)=>new Promise(r=>{const a=new Audio();const end=k=>{clearTimeout(t);a.removeAttribute("src");r(k)},t=setTimeout(()=>end(false),wait);a.preload="metadata";a.onloadedmetadata=()=>end(true);a.onerror=()=>end(false);a.src=u});
