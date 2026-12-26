@@ -80,14 +80,6 @@ kbd{font:inherit;font-weight:500;color:var(--champagne)}
 .wide .words.ch{left:0;width:46%}.wide.red .words.ch{left:4%;width:50%}
 .pair{font-family:Vibes,cursive;line-height:1.42;white-space:nowrap}.pair span{display:block}
 .mod .pair{color:var(--c)}.red .pair{color:#f4d58d}
-/* YouTube player: always in view, in a corner on a TV, in its own strip under the photos on a phone */
-#tube{position:fixed;z-index:3;left:22px;bottom:22px;width:200px;height:200px;background:#000}
-#tube iframe{display:block;width:100%;height:100%;border:0}
-body.strip #tube{left:50%;bottom:0;width:min(100vw,356px);transform:translateX(-50%)}
-body.strip #stage{bottom:200px}body.strip #bar{bottom:212px}
-body.side #tube{left:0;bottom:calc(50% - 100px)}body.side #stage{left:200px}
-#tap{position:fixed;z-index:4;left:22px;bottom:232px;background:var(--ivory);color:#27301b;font-size:19px;padding:6px 12px;border-radius:4px}
-body.strip #tap{left:50%;bottom:208px;transform:translateX(-50%);white-space:nowrap}body.side #tap{left:0;bottom:auto;top:12px}
 .hy{position:absolute;fill:none;stroke:#e6b95c;stroke-width:5}
 .sweep{position:absolute;inset:0;z-index:2}
 /* traditional concepts: red and gold */
@@ -102,8 +94,6 @@ body.strip #tap{left:50%;bottom:208px;transform:translateX(-50%);white-space:now
 </head>
 <body>
 <div id="stage"></div>
-<div id="tube" hidden></div>
-<div id="tap" hidden>Chạm vào video để bật nhạc</div>
 
 <div id="start">
   <img class="bg" alt="" src="0150-s.jpg">
@@ -113,7 +103,7 @@ body.strip #tap{left:50%;bottom:208px;transform:translateX(-50%);white-space:now
     <p class="date">27 . 12 . 2026</p>
     <button class="go" id="go">Bắt đầu trình chiếu</button>
     <button class="pick" id="pick">Chọn nhạc từ máy</button>
-    <input id="file" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac" multiple hidden>
+    <input id="file" type="file" accept="audio/*,video/*,.mp3,.m4a,.mp4,.mov,.m4v,.aac,.wav,.ogg,.flac" multiple hidden>
     <p id="songs" aria-live="polite"></p>
     <p class="help"><kbd>Phím cách</kbd> dừng / tiếp tục, <kbd>← →</kbd> đổi ảnh, <kbd>N</kbd> bài kế tiếp, <kbd>M</kbd> tắt tiếng, <kbd>F</kbd> toàn màn hình</p>
   </div>
@@ -271,7 +261,7 @@ function setPlay(p){
 /* Songs chosen from the computer stay on it. Nothing is uploaded. */
 const music={
   q:[],i:0,a:null,vol:.9,muted:false,errs:0,X:2600,
-  set(q){this.stop();if(q.length)tube.off();this.q=q;this.i=0;this.errs=0;if(started&&playing)this.play();tell()},
+  set(q){this.stop();this.q=q;this.i=0;this.errs=0;if(started&&playing)this.play();tell()},
   make(k){const a=new Audio(this.q[k].url);a.preload="auto";a.muted=this.muted;return a},
   start(k,fade){if(!this.q.length)return;this.i=(k+this.q.length)%this.q.length;
     const old=this.a,a=this.a=this.make(this.i);a.volume=fade?0:this.vol;
@@ -281,49 +271,30 @@ const music={
     a.addEventListener("error",()=>{if(a!==this.a)return;if(++this.errs<this.q.length)this.start(this.i+1)});
     a.play().catch(()=>{}); if(fade)this.ramp(a,this.vol); if(old)this.ramp(old,0,()=>{old.pause();old.removeAttribute("src")})},
   ramp(a,to,done){const from=a.volume,t0=performance.now(),id=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/this.X);a.volume=Math.max(0,Math.min(1,from+(to-from)*k));if(k===1){clearInterval(id);done&&done()}},60)},
-  play(){if(!this.q.length){tube.play();return}if(!this.a)this.start(this.i);else this.a.play().catch(()=>{})},
-  next(){this.q.length?this.start(this.i+1,true):tube.next()},
-  pause(){this.a&&this.a.pause();tube.pause()},
+  play(){if(!this.a)this.start(this.i);else this.a.play().catch(()=>{})},
+  next(){this.start(this.i+1,true)},
+  pause(){this.a&&this.a.pause()},
   stop(){if(this.a){this.a.pause();this.a=null}},
-  mute(){this.muted=!this.muted;if(this.a)this.a.muted=this.muted;tube.mute(this.muted)}
+  mute(){this.muted=!this.muted;if(this.a)this.a.muted=this.muted}
 };
-/* Songs streamed by YouTube's own player, from the artists' and labels' uploads. Needs the internet, and a web address (not a file on the computer). */
-const SONGS=[["z1O8YIz5GHI", "Có Mình Và Ta - Nguyễn Vĩ"], ["lY5V4hSLWY8", "Risk It All - Bruno Mars"], ["IOe0tNoUGv8", "Em Đồng Ý - Đức Phúc x 911"], ["u2ah9tWTkmk", "Ordinary - Alex Warren"], ["QxXYWMIQAcQ", "để dành cho em - Dangrangto, DONAL"], ["SOJpE1KMUbo", "Raindance - Dave & Tems"], ["FN7ALfpGxiI", "Nơi Này Có Anh - Sơn Tùng M-TP"], ["yebNIHKAC4A", "Golden - HUNTR/X"], ["gJHSDZfJrRY", "See Tình - Hoàng Thùy Linh"], ["oIv_Y2RPQ_A", "Man I Need - Olivia Dean"], ["rIXhXaQ8tiM", "Ngày Đầu Tiên - Đức Phúc"], ["ekr2nIex040", "APT. - ROSÉ & Bruno Mars"], ["dwgYlChWX4o", "Say Yes - Suni Hạ Linh"], ["ko70cExuzZM", "The Fate of Ophelia - Taylor Swift"], ["HuyQKO7su04", "Hoàng Hôn - K&K"], ["5SWLi_8yoQs", "Dai Dai - Shakira & Burna Boy"], ["o7X2VnPcufU", "I'm Thinking About You - tlinh, Đức Phúc, RHYDER và các nghệ sĩ khác"], ["lIxQe1R5hs0", "Stateside - PinkPantheress & Zara Larsson"], ["js6JBdLzNn4", "Dù Cho Tận Thế - ERIK"], ["LUjn3RpkcKY", "Mistletoe - Justin Bieber"], ["yXQViqx6GMY", "All I Want for Christmas Is You - Mariah Carey"]];
-const tube={
-  on:/^https?:$/.test(location.protocol),p:null,ready:false,i:0,want:false,heard:false,errs:0,since:0,loaded:0,
-  init(){if(!this.on)return;
-    const f=document.createElement("iframe");f.title="YouTube";f.allow="autoplay; encrypted-media";f.referrerPolicy="strict-origin-when-cross-origin";
-    f.src=`https://www.youtube.com/embed/${SONGS[0][0]}?enablejsapi=1&playsinline=1&rel=0&fs=0&disablekb=1&iv_load_policy=3&origin=${encodeURIComponent(location.origin)}`;
-    $("#tube").append(f);$("#tube").hidden=false;
-    window.onYouTubeIframeAPIReady=()=>{this.p=new YT.Player(f,{events:{onReady:()=>{this.ready=true;this.p.setVolume(100);music.muted?this.p.mute():this.p.unMute();if(this.want)this.go()},onStateChange:e=>this.state(e.data),onError:()=>this.fail()}})};
-    const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.append(s);
-    setInterval(()=>this.watch(),3000)},
-  go(){this.since=performance.now();if(this.loaded!==this.i){this.loaded=this.i;this.p.loadVideoById(SONGS[this.i][0])}else this.p.playVideo()},
-  play(){if(!this.on)return;this.want=true;if(this.ready)this.go()},
-  pause(){this.want=false;if(this.on&&this.ready)this.p.pauseVideo()},
-  next(){if(!this.on)return;this.i=(this.i+1)%SONGS.length;if(this.want&&this.ready)this.go()},
-  mute(m){if(this.on&&this.ready)m?this.p.mute():this.p.unMute()},
-  state(s){this.st=s;this.since=performance.now();if(s===1){this.heard=true;this.errs=0;$("#tap").hidden=true;if(!this.want)this.p.pauseVideo()}else if(s===0){this.next();if(SONGS.length===1)this.p.seekTo(0)}},
-  fail(){this.st=null;if(++this.errs<=SONGS.length)setTimeout(()=>this.next(),400)}, // a song that can't play is skipped
-  watch(){if(!this.on||!this.want||!started)return;const w=performance.now()-this.since;
-    if(!this.heard){if(w>6000)$("#tap").hidden=false}else if(this.st!==1&&this.st!==2&&w>45000){this.since=performance.now();this.next()}},
-  off(){if(!this.on)return;this.on=false;this.want=false;$("#tap").hidden=true;$("#tube").hidden=true;$("#tube").replaceChildren();layout();if(started)show(at,true)}
-};
-function layout(){const c=document.body.classList,t=tall();c.toggle("strip",tube.on&&t);c.toggle("side",tube.on&&!t&&innerHeight<620)}
-function tell(t){$("#songs").textContent=t||(music.q.length?`Đã có ${music.q.length} bài hát, sẽ phát lần lượt và lặp lại.`:tube.on?`Nhạc phát từ YouTube: ${SONGS.length} bài, bắt đầu với Có Mình Và Ta. Cần có mạng.`:"Chưa có nhạc. Album vẫn chạy bình thường.")}
-const isSong=f=>/^audio\//.test(f.type)||/\.(mp3|m4a|aac|wav|ogg|opus|flac)$/i.test(f.name);
-function take(files){
+function tell(t){$("#songs").textContent=t||(music.q.length===1?`Đã có nhạc: ${music.q[0].name}. Nhạc sẽ lặp lại.`:music.q.length?`Đã có ${music.q.length} bài hát, sẽ phát lần lượt và lặp lại.`:"Chưa có nhạc. Album vẫn chạy bình thường.")}
+const isSong=f=>/^(audio|video)\//.test(f.type)||/\.(mp3|m4a|mp4|mov|m4v|webm|aac|wav|ogg|opus|flac)$/i.test(f.name);
+/* A song or a video clip: only its sound is played, the picture of a clip is never shown. */
+const probe=u=>new Promise(r=>{const a=new Audio();const end=k=>{clearTimeout(t);a.removeAttribute("src");r(k)},t=setTimeout(()=>end(false),8000);a.preload="metadata";a.onloadedmetadata=()=>end(true);a.onerror=()=>end(false);a.src=u});
+async function take(files){
   const fs=[...files].filter(isSong).sort((a,b)=>a.name.localeCompare(b.name,"vi",{numeric:true}));
   if(!fs.length){tell("Không thấy tệp nhạc nào trong các tệp vừa chọn.");return}
-  music.set(fs.map(f=>({name:f.name,url:URL.createObjectURL(f)})));
+  const q=fs.map(f=>({name:f.name,url:URL.createObjectURL(f)})), ok=await Promise.all(q.map(s=>probe(s.url))), good=q.filter((s,i)=>ok[i]);
+  if(!good.length){tell("Trình duyệt không phát được tệp này. Hãy dùng tệp mp4, m4a hoặc mp3.");return}
+  music.set(good);
 }
-/* The downloaded copy also finds songs placed in the "nhac" folder as 01.mp3, 02.mp3 ... */
+/* The downloaded copy finds music in the "nhac" folder: one file named nhac.mp4 (or .m4a, .mp3, .mov), or songs named 01.mp3, 02.mp3 ... */
 async function folder(){
   if(location.protocol!=="file:")return;
-  const probe=u=>new Promise(r=>{const a=new Audio();a.preload="metadata";a.onloadedmetadata=()=>r(true);a.onerror=()=>r(false);setTimeout(()=>r(false),4000);a.src=u});
-  const found=await Promise.all(Array.from({length:40},(_,i)=>i+1).map(async n=>{
-    const nn=String(n).padStart(2,"0");for(const e of ["mp3","m4a","wav","ogg"]){const u=`nhac/${nn}.${e}`;if(await probe(u))return{name:nn+"."+e,url:u}}}));
-  const q=found.filter(Boolean); if(q.length&&!music.q.length)music.set(q);
+  const first=async(n,exts)=>{for(const e of exts){const u=`nhac/${n}.${e}`;if(await probe(u))return{name:n+"."+e,url:u}}};
+  const one=await first("nhac",["mp4","m4a","mp3","mov","wav"]); if(one){if(!music.q.length)music.set([one]);return}
+  const q=(await Promise.all(Array.from({length:40},(_,i)=>first(String(i+1).padStart(2,"0"),["mp3","m4a","mp4","wav","ogg"])))).filter(Boolean);
+  if(q.length&&!music.q.length)music.set(q);
 }
 
 let lock=null;async function awake(){try{lock=await navigator.wakeLock.request("screen")}catch(e){}}
@@ -345,10 +316,10 @@ addEventListener("keydown",e=>{
   else if(k==="ArrowRight"||k==="PageDown"){e.preventDefault();show(at+1,true)} else if(k==="ArrowLeft"||k==="PageUp"){e.preventDefault();show(at-1,true)}
   else if(/^n$/i.test(k))music.next(); else if(/^m$/i.test(k))music.mute(); else if(/^f$/i.test(k))full();
 });
-let rs=0,was=tall();addEventListener("resize",()=>{clearTimeout(rs);rs=setTimeout(()=>{layout();if(!started)return;
+let rs=0,was=tall();addEventListener("resize",()=>{clearTimeout(rs);rs=setTimeout(()=>{if(!started)return;
   if(tall()!==was){const p=ids(list[at])[0];was=tall();list=makeList();at=Math.max(0,list.findIndex(s=>ids(s).includes(p)))}show(at,true)},260)});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&started)awake()});
-tube.init(); layout(); tell(); folder(); load(ids({k:"open"})[0]); document.fonts&&document.fonts.load("40px Vibes","Tú Quyên");
+tell(); folder(); load(ids({k:"open"})[0]); document.fonts&&document.fonts.load("40px Vibes","Tú Quyên");
 </script>
 </body>
 </html>
