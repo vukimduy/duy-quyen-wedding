@@ -283,10 +283,21 @@ function setPlay(p){
 /* How much of a long clip to play, in seconds, before it fades and starts again.
    Now: from 0:00 to 10:00. To skip the first 10 minutes instead, set MUSIC_START to 600. */
 const MUSIC_START=0, MUSIC_LENGTH=600;
-/* Background music that anyone may publish, played from Wikimedia Commons in random order.
+/* Background music that anyone may publish, played from Wikimedia Commons and Pixabay in random order.
    Composers, performers and licences are listed in README.md. The page of each recording is commons.wikimedia.org/wiki/File: plus its file name.
-   g = loudness, measured so that they sound about equally loud. s, e = first and last second that has music. */
-const COMMONS="https://upload.wikimedia.org/wikipedia/commons/", FREE=[
+   g = loudness, measured so that they sound about equally loud. s, e = first and last second that has music.
+   open = joyful Vietnamese music: one of these plays first when the album starts. */
+const COMMONS="https://upload.wikimedia.org/wikipedia/commons/", PIXABAY="https://cdn.pixabay.com/audio/", FREE=[
+  {name:"Vietnamese Traditional Happy Melodies",g:0.47,s:1.0,e:149,open:1,url:PIXABAY+"2024/09/27/audio_0d903720af.mp3"},
+  {name:"Vietnamese Spring Festival",g:0.37,s:0.6,e:131.4,open:1,url:PIXABAY+"2024/09/27/audio_1826b008c8.mp3"},
+  {name:"Vietnamese Festival Vibe",g:0.4,e:179.4,open:1,url:PIXABAY+"2023/03/23/audio_10d6bb16ad.mp3"},
+  {name:"Vietnam Romance",g:0.5,e:168.8,url:PIXABAY+"2023/04/02/audio_31103e89c7.mp3"},
+  {name:"Vietnam Vibrant Upbeat Love",g:0.47,e:213.4,url:PIXABAY+"2024/05/28/audio_b648d66c22.mp3"},
+  {name:"Inspirational Vietnam",g:0.44,s:1.0,e:142,url:PIXABAY+"2023/03/23/audio_7d40126b32.mp3"},
+  {name:"Vietnam Bamboo Flute",g:0.47,s:1.0,e:152,url:PIXABAY+"2023/03/23/audio_a3755f4139.mp3"},
+  {name:"Cổng Làng Bắc Bộ",g:1.1,e:178.6,url:PIXABAY+"2024/07/09/audio_d9c57eb505.mp3"},
+  {name:"Mùa Gặt Lúa Quê Tôi",g:0.54,e:152.6,url:PIXABAY+"2024/07/02/audio_e70f85c4bb.mp3"},
+  {name:"Quán Nước Đầu Làng Bên Luỹ Tre Xanh",g:1.02,s:1.4,e:152.2,url:PIXABAY+"2024/07/09/audio_2a012ad21b.mp3"},
   {name:"Canon in D",g:0.67,e:225,file:"1/12/Canon_%282004%29_-_Strolling_Strings_-_United_States_Air_Force_Band.mp3"},
   {name:"Air on the G String",g:0.37,s:3.4,e:180,file:"e/ec/Air_-_Air_Force_Strings_-_United_States_Air_Force_Band.mp3"},
   {name:"Strauss Waltz Medley",g:0.5,e:293,file:"4/48/USAF_Band_Strauss_Waltz_Medley.ogg"},
@@ -303,10 +314,10 @@ const COMMONS="https://upload.wikimedia.org/wikipedia/commons/", FREE=[
   {name:"The Four Seasons, Spring, Allegro",g:1.0,e:214,file:"f/ff/Vivaldi_-_Four_Seasons_1_Spring_mvt_1_Allegro_-_John_Harrison_violin.oga"},
   {name:"Méditation from Thaïs",g:0.73,e:238,file:"9/95/Jules_Massenet_-_Meditation_from_Thais_-_David_Hernando_Vitores_-_Kayoko_Morimoto_%28Wasei_Duo%29.ogg"},
   {name:"La Traviata, Brindisi",g:1.11,e:179.5,file:"3/3a/%22Brindisi%22_from_La_Traviata_-_Singing_Sergeants_-_United_States_Air_Force_Band.mp3"},
-  {name:"Allegro in C Major",g:0.54,s:3.2,e:409,file:"c/cd/Allegro_in_C_Major_-_Air_Force_Strings_-_United_States_Air_Force_Band.mp3"}].map(s=>({...s,url:/\.mp3$/.test(s.file)?COMMONS+s.file:COMMONS+"transcoded/"+s.file+"/"+s.file.split("/").pop()+".mp3"}));
+  {name:"Allegro in C Major",g:0.54,s:3.2,e:409,file:"c/cd/Allegro_in_C_Major_-_Air_Force_Strings_-_United_States_Air_Force_Band.mp3"}].map(s=>s.url?s:({...s,url:/\.mp3$/.test(s.file)?COMMONS+s.file:COMMONS+"transcoded/"+s.file+"/"+s.file.split("/").pop()+".mp3"}));
 /* Every piece once, in a new order each time, and never the one that has just played first. */
 function shuffled(last){const q=[...FREE];for(let i=q.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[q[i],q[j]]=[q[j],q[i]]}
-  if(last&&q.length>1&&q[0].url===last.url)q.push(q.shift());return q}
+  if(!last)q.unshift(...q.splice(q.findIndex(s=>s.open),1));else if(q[0].url===last.url)q.push(q.shift());return q}
 const ONLINE=location.protocol!=="file:"; let isFree=false;
 function free(){if(music.q.length)return;isFree=true;music.set(shuffled(),true)}
 /* Songs chosen from the computer stay on it. Nothing is uploaded. */

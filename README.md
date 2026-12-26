@@ -4,7 +4,24 @@ Album ảnh cưới: https://vukimduy.github.io/duy-quyen-wedding/
 
 ## Nhạc nền
 
-Album phát ngẫu nhiên các bản thu dưới đây, từ Wikimedia Commons. Mỗi bản ghi rõ giấy phép. Album chỉ chỉnh âm lượng, bỏ đoạn lặng hoặc tiếng vỗ tay ở hai đầu và chuyển bài êm.
+Album phát ngẫu nhiên các bản dưới đây, từ Pixabay và Wikimedia Commons. Mỗi bản ghi rõ giấy phép. Album chỉ chỉnh âm lượng, bỏ đoạn lặng hoặc tiếng vỗ tay ở hai đầu và chuyển bài êm.
+
+### Nhạc Việt Nam
+
+Giấy phép: [Pixabay Content License](https://pixabay.com/service/license-summary/).
+
+- [Vietnamese Traditional Happy Melodies](https://pixabay.com/music/world-vietnamese-traditional-happy-melodies-nh%E1%BA%A1c-n%E1%BB%81n-video-245101/), tác giả AudioBay_BGM trên Pixabay.
+- [Vietnamese Spring Festival](https://pixabay.com/music/world-vietnamese-spring-festival-bgm-for-youtube-video-245127/), tác giả AudioBay_BGM trên Pixabay.
+- [Vietnamese Festival Vibe](https://pixabay.com/music/world-vietnamese-festival-vibe-143594/), tác giả VPRODMUSIC_Asia_BGM trên Pixabay.
+- [Vietnam Romance](https://pixabay.com/music/world-vietnam-romance-144766/), tác giả VPRODMUSIC_Asia_BGM trên Pixabay.
+- [Vietnam Vibrant Upbeat Love](https://pixabay.com/music/upbeat-vietnam-vibrant-upbeat-love-nh%E1%BA%A1c-n%E1%BB%81n-cho-vlog-editor-212659/), tác giả VPRODMUSIC_Asia_BGM trên Pixabay.
+- [Inspirational Vietnam](https://pixabay.com/music/world-inspirational-vietnam-143600/), tác giả VPRODMUSIC_Asia_BGM trên Pixabay.
+- [Vietnam Bamboo Flute](https://pixabay.com/music/world-vietnam-bamboo-flute-143601/), tác giả VPRODMUSIC_Asia_BGM trên Pixabay.
+- [Cổng Làng Bắc Bộ](https://pixabay.com/music/world-c%E1%BB%95ng-l%C3%A0ng-b%E1%BA%AFc-b%E1%BB%99-guzheng-asia-bgm-for-video-223241/), tác giả VPRODMUSIC_Asia_BGM trên Pixabay.
+- [Mùa Gặt Lúa Quê Tôi](https://pixabay.com/music/world-m%C3%B9a-g%E1%BA%B7t-l%C3%BAa-qu%C3%AA-t%C3%B4i-s%C3%A1o-tr%C3%BAc-nh%E1%BA%A1c-n%E1%BB%81n-video-221597/), tác giả VPRODMUSIC_Asia_BGM trên Pixabay.
+- [Quán Nước Đầu Làng Bên Luỹ Tre Xanh](https://pixabay.com/music/world-qu%C3%A1n-n%C6%B0%E1%BB%9Bc-%C4%91%E1%BA%A7u-l%C3%A0ng-b%C3%AAn-lu%E1%BB%B9-tre-xanh-guzheng-vietnam-bgm-223238/), tác giả VPRODMUSIC_Asia_BGM trên Pixabay.
+
+### Nhạc cổ điển
 
 - [Canon in D](https://commons.wikimedia.org/wiki/File:Canon_%282004%29_-_Strolling_Strings_-_United_States_Air_Force_Band.mp3), Johann Pachelbel. Trình bày: The United States Air Force Band, Strolling Strings. Giấy phép: phạm vi công cộng.
 - [Air on the G String](https://commons.wikimedia.org/wiki/File:Air_-_Air_Force_Strings_-_United_States_Air_Force_Band.mp3), Johann Sebastian Bach. Trình bày: The United States Air Force Band, Air Force Strings. Giấy phép: phạm vi công cộng.
