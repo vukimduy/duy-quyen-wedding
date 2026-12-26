@@ -44,26 +44,37 @@ html,body{height:100%;background:var(--deep);color:var(--ivory);overflow:hidden;
 .tall .rule{width:22vw;margin:calc(var(--h)*2) auto}
 .tall .names i{line-height:1}
 .shade{position:absolute;inset:0}
-#start{cursor:pointer;position:fixed;inset:0;z-index:5;display:grid;place-items:center;overflow:auto;transition:opacity .9s}
-#start .bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
-#start .veil{position:fixed;inset:0;background:rgba(16,20,11,.62)}
-.panel{position:relative;text-align:center;padding:28px 22px;width:min(640px,100%)}
-.panel button,.panel p.help{max-width:480px;margin-left:auto;margin-right:auto}
-.panel h1{font-family:Vibes,cursive;font-weight:400;font-size:clamp(44px,7.6vmin,84px);line-height:1.2}
-.panel h1 span{white-space:nowrap}
-.panel h1 b{font-weight:400;color:var(--champagne);font-size:.62em;padding:0 .12em}
-.panel .date{font-size:clamp(20px,3vmin,28px);margin:4px 0 26px}
+#start{cursor:pointer;position:fixed;inset:0;z-index:5;display:flex;overflow:auto;transition:opacity .9s}
+#start .bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 40%}
+#start .veil{position:fixed;inset:0;background:linear-gradient(90deg,rgba(14,18,9,.9) 0%,rgba(14,18,9,.82) 44%,rgba(14,18,9,.3) 60%,rgba(14,18,9,.1) 76%)}
+.panel{position:relative;text-align:center;width:44%;margin:auto auto auto 3.5%;padding:16px 0;--p:var(--u)}
+.panel h1{font-family:Vibes,cursive;font-weight:400;font-size:calc(var(--p)*5.35);line-height:1.2;white-space:nowrap}
+.panel h1 b{font-weight:400;color:var(--champagne);font-size:.62em}
+.panel .date{font-size:calc(var(--p)*2.3);letter-spacing:.06em;margin-top:calc(var(--p)*.7)}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-.go{display:block;width:100%;background:var(--ivory);color:#27301b;font-size:25px;font-weight:500;padding:15px 24px;border-radius:4px}
+.go{background:var(--ivory);color:#27301b;font-size:max(18px,calc(var(--p)*2));font-weight:500;padding:.55em 1.9em;border-radius:4px;margin-top:calc(var(--p)*2.8)}
 .go:hover{background:#fff}
-.pick{display:block;width:100%;margin-top:12px;font-size:21px;padding:13px 20px;border-radius:4px;border:1px solid rgba(251,246,234,.55)}
-.online #pick,.online #songs{display:none}
-.credit{font-size:14px;line-height:1.45;margin:22px auto 0;max-width:520px;color:rgba(251,246,234,.74)}
-.pick:hover{background:rgba(251,246,234,.12)}
+/* ceremony details: hour on the left, ceremony and place on the right */
+#info{margin:calc(var(--p)*1.8) auto 0;text-align:left;font-size:max(15px,calc(var(--p)*1.9));line-height:1.3}
+#info>div{display:grid;grid-template-columns:auto 1fr auto;column-gap:calc(var(--p)*1.3);align-items:center;padding:calc(var(--p)*1.05) calc(var(--p)*.4);border-top:1px solid rgba(233,211,164,.5)}
+#info>div:last-child{border-bottom:1px solid rgba(233,211,164,.5)}
+#info time{font-weight:500;font-size:1.6em;line-height:1;color:var(--champagne);font-variant-numeric:lining-nums tabular-nums;min-width:2.45em}
+#info time small{display:block;font-size:.55em;line-height:1.1}
+#info strong{display:block;font-weight:500;font-size:1.2em}
+#info span{display:block}
+#info .place{grid-column:2/-1}
+#info time{grid-row:1/3}#info>.one time{grid-row:1}
+#info a{color:var(--ivory);text-decoration:none;white-space:nowrap;font-size:max(15px,.84em);line-height:1.2;border:1px solid rgba(233,211,164,.75);border-radius:4px;padding:.62em .7em}
+#info a:hover{background:rgba(233,211,164,.18)}
+@media(max-aspect-ratio:1/1){
+#start .bg{object-position:50% 0}
+#start .veil{background:linear-gradient(180deg,rgba(14,18,9,.08) 0%,rgba(14,18,9,.12) 30%,rgba(14,18,9,.86) 47%,rgba(14,18,9,.94) 100%)}
+.panel{width:min(100%,640px);margin:auto auto 0;padding:33vh 16px max(3vh,env(safe-area-inset-bottom));--p:min(2vw,1vh)}
+.panel h1{font-size:min(10.8vw,calc(var(--p)*6))}
+#info{font-size:max(16px,calc(var(--p)*1.95))}
+#info>div{column-gap:8px;padding-left:0;padding-right:0}
+}
 :focus-visible{outline:2px solid var(--champagne);outline-offset:3px}
-#songs{font-size:19px;line-height:1.4;margin-top:18px;min-height:27px}
-.help{font-size:17px;line-height:1.5;margin-top:10px;color:rgba(251,246,234,.86)}
-kbd{font:inherit;font-weight:500;color:var(--champagne)}
 #bar{position:fixed;z-index:4;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:4px;background:rgba(16,20,11,.72);border-radius:6px;padding:5px;opacity:0;pointer-events:none;transition:opacity .35s}
 #bar.on{opacity:1;pointer-events:auto}
 #bar button{width:46px;height:44px;border-radius:4px;display:grid;place-items:center}
@@ -71,7 +82,6 @@ kbd{font:inherit;font-weight:500;color:var(--champagne)}
 #bar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #bar .off{display:none}
 .scene>.dim{position:absolute;inset:0;background:rgba(14,18,9,.34)}
-@media (hover:none) and (pointer:coarse){.help{display:none}}
 /* modern concepts: white page with one colour (green or blue) taken from the photos */
 .mod{background:#fcfcf9}
 .mod .block{position:absolute;background:var(--c)}
@@ -89,8 +99,6 @@ kbd{font:inherit;font-weight:500;color:var(--champagne)}
 .red .line{position:absolute;inset:calc(var(--u)*1.5);border:1px solid #d7a94e;outline:1px solid rgba(215,169,78,.55);outline-offset:calc(var(--u)*-.75)}
 .red .card{box-shadow:0 0 0 calc(var(--u)*.16) #e0b45a,0 calc(var(--u)*1) calc(var(--u)*3) rgba(30,0,2,.5)}
 .red .arch{border-radius:50vw 50vw calc(var(--u)*.5) calc(var(--u)*.5)}
-@media(min-width:700px){.panel{width:820px}.panel h1{white-space:nowrap}}
-@media(max-width:699px){.panel h1 span,.panel h1 b{display:block}.panel h1 b{line-height:1}}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -98,17 +106,14 @@ kbd{font:inherit;font-weight:500;color:var(--champagne)}
 <div id="stage"></div>
 
 <div id="start">
-  <img class="bg" alt="" src="0150-s.jpg">
+  <picture><source media="(max-aspect-ratio:1/1)" srcset="0131.jpg"><img class="bg" alt="" src="0150.jpg"></picture>
   <div class="veil"></div>
   <div class="panel">
-    <h1><span>Kim Duy</span> <b>&amp;</b> <span>Tú Quyên</span></h1>
-    <p class="date">27 . 12 . 2026</p>
+    <h1>Kim Duy <b>&amp;</b> Tú Quyên</h1>
+    <p class="date">Chủ nhật, 27.12.2026</p>
+    <div id="info" hidden></div>
     <button class="go" id="go">Chạm để mở album</button>
-    <button class="pick" id="pick">Chọn nhạc từ máy</button>
     <input id="file" type="file" accept="audio/*,video/*,.mp3,.m4a,.mp4,.mov,.m4v,.aac,.wav,.ogg,.flac" multiple hidden>
-    <p id="songs" aria-live="polite"></p>
-    <p class="help"><kbd>Phím cách</kbd> dừng / tiếp tục, <kbd>← →</kbd> đổi ảnh, <kbd>N</kbd> bài kế tiếp, <kbd>M</kbd> tắt tiếng, <kbd>F</kbd> toàn màn hình</p>
-    <p class="credit" id="credit" hidden>Nhạc nền: Canon in D (Pachelbel) và Air on the G String (Bach), The United States Air Force Band. Nocturne Op. 9 No. 2 (Chopin), Frank Levy, Musopen. Bản thu thuộc phạm vi công cộng, nguồn Wikimedia Commons.</p>
   </div>
 </div>
 
@@ -128,6 +133,8 @@ const PHOTOS={"0145": {"r": 1.4997, "fx": 0.5, "t": 0.1, "b": 0.8, "s": 0.94}, "
 /* Six chapters of five photos. t: cine = dark, full screen photos; red = red and gold; mod = white with the colour c.
    Scenes for a TV or projector: c = the chapter opening, w = one wide photo, d = two whole photos, p = one large and one small photo, s = one whole photo. */
 const SCENES=[{"k": "c", "p": ["0060"], "t": "cine", "ch": 0, "lines": ["N\u1eafm tay nhau h\u00f4m nay", "\u0110i c\u00f9ng nhau tr\u1ecdn \u0111\u1eddi"]}, {"k": "w", "p": ["0145"], "t": "cine", "ch": 0}, {"k": "d", "p": ["0044", "0246", "0267"], "t": "cine", "ch": 0}, {"k": "c", "p": ["0614"], "t": "red", "ch": 1, "lines": ["Tr\u0103m n\u0103m t\u00ecnh vi\u00ean m\u00e3n", "B\u1ea1c \u0111\u1ea7u ngh\u0129a phu th\u00ea"]}, {"k": "w", "p": ["0598"], "t": "red", "ch": 1}, {"k": "p", "p": ["0610", "0617"], "t": "red", "ch": 1, "f": 1}, {"k": "s", "p": ["0601"], "t": "red", "ch": 1}, {"k": "c", "p": ["0735"], "t": "red", "ch": 2, "lines": ["S\u1eaft c\u1ea7m h\u00f2a h\u1ee3p", "Loan ph\u1ee5ng sum v\u1ea7y"]}, {"k": "p", "p": ["0804", "0825"], "t": "red", "ch": 2, "f": 1}, {"k": "d", "p": ["0741", "0760"], "t": "red", "ch": 2}, {"k": "c", "p": ["0401"], "t": "mod", "ch": 3, "c": "#23395d", "lines": ["M\u1ed9t l\u1eddi h\u1eb9n \u01b0\u1edbc", "Tr\u1ecdn \u0111\u1eddi b\u00ean nhau"]}, {"k": "p", "p": ["0442", "0416"], "t": "mod", "ch": 3, "c": "#23395d", "f": 1}, {"k": "d", "p": ["0331", "0424"], "t": "mod", "ch": 3, "c": "#23395d"}, {"k": "c", "p": ["0664"], "t": "red", "ch": 4, "lines": ["Song h\u1ef7 l\u00e2m m\u00f4n", "Tr\u0103m n\u0103m h\u1ea1nh ph\u00fac"]}, {"k": "p", "p": ["0707", "0680"], "t": "red", "ch": 4}, {"k": "d", "p": ["0701", "0693"], "t": "red", "ch": 4}, {"k": "c", "p": ["0862"], "t": "red", "ch": 5, "lines": ["Tr\u1ea7u xanh cau th\u1eafm \u0111\u01b0\u1ee3m t\u00ecnh", "V\u1ee3 ch\u1ed3ng son s\u1eaft ch\u00fang m\u00ecnh tr\u0103m n\u0103m"]}, {"k": "p", "p": ["0909", "0878"], "t": "red", "ch": 5, "f": 1}, {"k": "d", "p": ["0899", "0871"], "t": "red", "ch": 5}];
+/* Ceremony details on the first screen. Empty = the screen shows only the names, the date and the button. */
+const INFO=[{"time": "08:00", "name": "Tiệc cưới", "home": "Tư gia nhà trai", "place": "Thôn Hòa Loan, xã Nhân Quyền, Bình Giang", "map": "https://www.google.com/maps/search/?api=1&query=20.848953247070312,106.20983123779297"}, {"time": "11:00", "name": "Lễ ăn hỏi", "home": "Tư gia nhà gái", "place": "Chợ Văn Thai, Cẩm Giàng", "map": "https://www.google.com/maps/search/?api=1&query=20.985628128051758,106.26543426513672"}, {"time": "14:00", "name": "Lễ thành hôn", "home": "Tư gia nhà trai", "map": "https://www.google.com/maps/search/?api=1&query=20.848953247070312,106.20983123779297"}];
 const COVER=["0150", "0131"], END=["0148", "0125"];
 const SHOW=7200, SHOW2=8600, TITLE=8500, FADE=1700;
 
@@ -274,7 +281,7 @@ const COMMONS="https://upload.wikimedia.org/wikipedia/commons/", FREE=[
   {name:"Nocturne Op. 9 No. 2",g:1.1,e:269.5,url:COMMONS+"transcoded/8/89/Chopin_-_Nocturne_No._2_in_E-flat_major%2C_Op._9_No._2_%28Frank_Levy%29.flac/Chopin_-_Nocturne_No._2_in_E-flat_major%2C_Op._9_No._2_%28Frank_Levy%29.flac.mp3"},
   {name:"Air on the G String",g:.42,s:3.4,e:180,url:COMMONS+"e/ec/Air_-_Air_Force_Strings_-_United_States_Air_Force_Band.mp3"}];
 const ONLINE=location.protocol!=="file:"; let isFree=false;
-function free(){if(music.q.length)return;isFree=true;music.set(FREE);$("#credit").hidden=false}
+function free(){if(music.q.length)return;isFree=true;music.set(FREE)}
 /* Songs chosen from the computer stay on it. Nothing is uploaded. */
 const SILENCE="data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==";
 /* Two players take turns. Both are opened by the first tap, because a phone lets only those play on without a new tap. */
@@ -303,7 +310,7 @@ const music={
   stop(){this.els.forEach(a=>{clearInterval(a.ramping);if(a.want)this.drop(a)});this.a=null},
   mute(){this.muted=!this.muted;this.els.forEach(a=>a.muted=this.muted)}
 };
-function tell(t){$("#songs").textContent=t||(isFree&&music.q===FREE?"Không thấy clip nhạc cưới trên máy này. Album sẽ dùng nhạc nền trên mạng.":music.q.length===1?`Đã có nhạc: ${music.q[0].name}. Nhạc sẽ lặp lại.`:music.q.length?`Đã có ${music.q.length} bài hát, sẽ phát lần lượt và lặp lại.`:"Chưa có nhạc. Album vẫn chạy bình thường.")}
+function tell(t){$("#start").dataset.music=t||(isFree&&music.q===FREE?"Không thấy clip nhạc cưới trên máy này. Album sẽ dùng nhạc nền trên mạng.":music.q.length===1?`Đã có nhạc: ${music.q[0].name}. Nhạc sẽ lặp lại.`:music.q.length?`Đã có ${music.q.length} bài hát, sẽ phát lần lượt và lặp lại.`:"Chưa có nhạc. Album vẫn chạy bình thường.")}
 const isSong=f=>/^(audio|video)\//.test(f.type)||/\.(mp3|m4a|mp4|mov|m4v|webm|aac|wav|ogg|opus|flac)$/i.test(f.name);
 /* A song or a video clip: only its sound is played, the picture of a clip is never shown. */
 const probe=(u,wait=8000)=>new Promise(r=>{const a=new Audio();const end=k=>{clearTimeout(t);a.removeAttribute("src");r(k)},t=setTimeout(()=>end(false),wait);a.preload="metadata";a.onloadedmetadata=()=>end(true);a.onerror=()=>end(false);a.src=u});
@@ -312,7 +319,7 @@ async function take(files){
   if(!fs.length){tell("Không thấy tệp nhạc nào trong các tệp vừa chọn.");return}
   const q=fs.map(f=>({name:f.name,url:URL.createObjectURL(f)})), ok=await Promise.all(q.map(s=>probe(s.url))), good=q.filter((s,i)=>ok[i]);
   if(!good.length){tell("Trình duyệt không phát được tệp này. Hãy dùng tệp mp4, m4a hoặc mp3.");return}
-  $("#credit").hidden=true; music.set(good);
+  music.set(good);
 }
 /* The downloaded copy finds the wedding clip by its own name, in the album folder or in the Mac's Documents or CV folder.
    Then it looks in the "nhac" folder for nhac.mp4 (or .m4a, .mp3, .mov), then for songs named 01.mp3, 02.mp3 ... */
@@ -334,12 +341,12 @@ function begin(){
   music.open(); music.play(); awake(); list=makeList(); $("#start").style.opacity=0; setTimeout(()=>$("#start").hidden=true,950); show(0); wake();
 }
 let hide=0;function wake(){if(!started)return;$("#bar").classList.add("on");stage.classList.remove("idle");clearTimeout(hide);hide=setTimeout(()=>{$("#bar").classList.remove("on");stage.classList.add("idle")},2600)}
-$("#start").onclick=begin; $("#pick").onclick=e=>{e.stopPropagation();$("#file").click()}; $("#file").onclick=e=>e.stopPropagation(); $("#file").onchange=e=>take(e.target.files);
+$("#start").onclick=begin; $("#file").onclick=e=>e.stopPropagation(); $("#file").onchange=e=>take(e.target.files);
 $("#bPrev").onclick=()=>show(at-1,true); $("#bNext").onclick=()=>show(at+1,true); $("#bPlay").onclick=()=>setPlay(!playing); $("#bSong").onclick=()=>music.next(); $("#bFull").onclick=full;
 ["mousemove","touchstart"].forEach(t=>addEventListener(t,wake,{passive:true}));
 addEventListener("dragover",e=>e.preventDefault()); addEventListener("drop",e=>{e.preventDefault();take(e.dataTransfer.files)});
 addEventListener("keydown",e=>{
-  if(e.ctrlKey||e.metaKey||e.altKey)return; const k=e.key;
+  if(e.ctrlKey||e.metaKey||e.altKey)return; const k=e.key; if(/^o$/i.test(k)){$("#file").click();return}
   if(!started){if((k===" "||k==="Enter")&&document.activeElement===document.body){e.preventDefault();begin()}return}
   if(k===" "||k==="k"){e.preventDefault();document.activeElement.blur();setPlay(!playing);wake()}
   else if(k==="ArrowRight"||k==="PageDown"){e.preventDefault();show(at+1,true)} else if(k==="ArrowLeft"||k==="PageUp"){e.preventDefault();show(at-1,true)}
@@ -348,7 +355,11 @@ addEventListener("keydown",e=>{
 let rs=0,was=tall();addEventListener("resize",()=>{clearTimeout(rs);rs=setTimeout(()=>{if(!started)return;
   if(tall()!==was){const p=ids(list[at])[0];was=tall();list=makeList();at=Math.max(0,list.findIndex(s=>ids(s).includes(p)))}show(at,true)},260)});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&started)awake()});
-document.documentElement.classList.toggle("online",ONLINE); tell(); folder(); load(ids({k:"open"})[0]); document.fonts&&document.fonts.load("40px Vibes","Tú Quyên");
+if(INFO.length){const box=$("#info");box.hidden=false;for(const e of INFO){const row=document.createElement("div"),t=document.createElement("time"),d=document.createElement("div");if(e.from){const s=document.createElement("small");s.textContent="Từ";t.append(s)}t.append(e.time);
+  for(const[n,x]of[["strong",e.name],["span",e.home]])if(x){const l=document.createElement(n);l.textContent=x;d.append(l)}
+  if(e.map){const l=document.createElement("a");l.href=e.map;l.target="_blank";l.rel="noopener noreferrer";l.textContent="Xem đường đi";l.setAttribute("aria-label","Xem đường đi đến "+e.home.toLowerCase());l.onclick=v=>v.stopPropagation();row.append(l)}
+  row.prepend(t,d);if(e.place){const l=document.createElement("span");l.className="place";l.textContent=e.place;row.append(l)}else row.className="one";box.append(row)}}
+tell(); folder(); load(ids({k:"open"})[0]); document.fonts&&document.fonts.load("40px Vibes","Tú Quyên");
 </script>
 </body>
 </html>
